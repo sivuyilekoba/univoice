@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
+import { useForm } from '@inertiajs/vue3';
 import {
     FileText,
     MessageSquareText,
@@ -7,10 +7,10 @@ import {
     Send,
     SquarePen,
     X,
-} from "@lucide/vue";
-import { computed, nextTick, ref, watch } from "vue";
-import InputError from "@/components/InputError.vue";
-import { Button } from "@/components/ui/button";
+} from '@lucide/vue';
+import { computed, nextTick, ref, watch } from 'vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -18,10 +18,10 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { formatFileSize } from "@/lib/desk";
-import { messages } from "@/routes/conversations";
-import type { CannedResponseOption } from "@/types";
+} from '@/components/ui/dropdown-menu';
+import { formatFileSize } from '@/lib/desk';
+import { messages } from '@/routes/conversations';
+import type { CannedResponseOption } from '@/types';
 
 const props = defineProps<{
     conversationId: number;
@@ -40,12 +40,12 @@ const form = useForm<{
     private: boolean;
     attachments: File[];
 }>({
-    content: "",
+    content: '',
     private: false,
     attachments: [],
 });
 
-const mode = ref<"reply" | "note">("reply");
+const mode = ref<'reply' | 'note'>('reply');
 
 const textarea = ref<HTMLTextAreaElement | null>(null);
 
@@ -72,7 +72,7 @@ function resize(): void {
         return;
     }
 
-    element.style.height = "auto";
+    element.style.height = 'auto';
     element.style.height = `${Math.min(element.scrollHeight, 200)}px`;
 }
 
@@ -83,9 +83,9 @@ watch(
     },
 );
 
-function setMode(next: "reply" | "note"): void {
+function setMode(next: 'reply' | 'note'): void {
     mode.value = next;
-    form.private = next === "note";
+    form.private = next === 'note';
     void nextTick(() => textarea.value?.focus());
 }
 
@@ -116,7 +116,7 @@ function onFilesSelected(event: Event): void {
         }
     }
 
-    input.value = "";
+    input.value = '';
 }
 
 function removeFile(index: number): void {
@@ -145,7 +145,7 @@ function applyCannedResponse(response: CannedResponseOption): void {
 }
 
 function handleKeydown(event: KeyboardEvent): void {
-    if (event.key !== "Enter" || event.shiftKey) {
+    if (event.key !== 'Enter' || event.shiftKey) {
         return;
     }
 
@@ -163,7 +163,7 @@ function send(): void {
         return;
     }
 
-    form.private = mode.value === "note";
+    form.private = mode.value === 'note';
     form.attachments = [...files.value];
 
     form.post(messages.url(props.conversationId), {
@@ -180,7 +180,7 @@ function send(): void {
                 textarea.value?.focus();
             });
 
-            emit("sent");
+            emit('sent');
         },
         onFinish: () => {
             form.attachments = [];

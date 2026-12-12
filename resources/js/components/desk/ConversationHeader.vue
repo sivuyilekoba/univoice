@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { router } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     Check,
@@ -8,9 +8,9 @@ import {
     Tag,
     UserRound,
     Users,
-} from "@lucide/vue";
-import { computed } from "vue";
-import { Button } from "@/components/ui/button";
+} from '@lucide/vue';
+import { computed } from 'vue';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -18,24 +18,24 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 import {
     contactInitials,
     conversationStatusDotClass,
     conversationStatusLabels,
-} from "@/lib/desk";
+} from '@/lib/desk';
 import {
     assignee as assigneeRoute,
     labels as labelsRoute,
     status as statusRoute,
-} from "@/routes/conversations";
+} from '@/routes/conversations';
 import type {
     ConversationLabel,
     ConversationStatusValue,
     ConversationThreadData,
     MemberOption,
     TeamOption,
-} from "@/types";
+} from '@/types';
 
 const props = defineProps<{
     thread: ConversationThreadData;
@@ -50,15 +50,13 @@ const emit = defineEmits<{
 }>();
 
 const statuses: ConversationStatusValue[] = [
-    "open",
-    "pending",
-    "resolved",
-    "snoozed",
+    'open',
+    'pending',
+    'resolved',
+    'snoozed',
 ];
 
-const contactName = computed(
-    () => props.thread.contact.name ?? "Unknown contact",
-);
+const contactName = computed(() => props.thread.contact.name ?? 'Visitor');
 
 const contactMeta = computed(
     () => props.thread.contact.email ?? props.thread.contact.phone_number,
@@ -69,7 +67,7 @@ const selectedLabelIds = computed(
 );
 
 const assigneeLabel = computed(
-    () => props.thread.assignee?.name ?? "Unassigned",
+    () => props.thread.assignee?.name ?? 'Unassigned',
 );
 
 type PatchPayload = Record<
@@ -140,7 +138,7 @@ function toggleLabel(labelId: number): void {
                 class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
                 aria-hidden="true"
             >
-                {{ contactInitials(thread.contact.name) }}
+                {{ contactInitials(contactName) }}
             </span>
 
             <div class="min-w-0 flex-1">
@@ -290,7 +288,7 @@ function toggleLabel(labelId: number): void {
                     >
                         <Users class="size-3.5" aria-hidden="true" />
                         <span class="max-w-32 truncate">
-                            {{ thread.team?.name ?? "No team" }}
+                            {{ thread.team?.name ?? 'No team' }}
                         </span>
                         <ChevronDown class="size-3" aria-hidden="true" />
                     </Button>

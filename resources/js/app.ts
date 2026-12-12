@@ -3,6 +3,7 @@ import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import DeskLayout from '@/layouts/DeskLayout.vue';
+import WidgetLayout from '@/layouts/WidgetLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
@@ -18,6 +19,8 @@ void createInertiaApp({
                 return AuthLayout;
             case name.startsWith('agent/'):
                 return DeskLayout;
+            case name.startsWith('widget/'):
+                return WidgetLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:

@@ -181,6 +181,47 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-12 - Phase 4: website widget
+
+Status: complete
+Changed: public routes (`widget.chat|embed|session|messages.index|messages.store`) with
+`Widget\ChatController`, `Widget\SessionController`, `Widget\MessageController`; `WidgetSession`
+resolves the inbox by `website_token` and keys the visitor's `contact_inboxes.source_id` per
+inbox in the session (email reuse, anonymous sessions when the pre-chat form is off);
+`WidgetMessagePresenter` returns only public messages so notes and activity never reach the
+visitor; `widget/Chat` page + `WidgetLayout` (pre-chat form, reply/note-free composer, 4s
+`useHttp` polling); hand-written `public/widget.js` (lazy iframe, Escape, reduced-motion,
+full-screen on mobile); `storage:link` run for widget-visible attachments. Tests:
+`tests/Feature/Widget/WidgetChatTest.php` (token scoping, session resume, reopen-on-message,
+anonymous start, private-note hiding, cross-token isolation).
+Failed: Inertia reuses the page component when the session redirect lands on the same page, so
+the locally copied message list and the polling timer never started and the chat looked empty
+after the pre-chat submit - fixed by watching `messages`/`visitor` props. `wayfinder:generate`
+without `--with-form` again deleted every `.form()` helper; regenerate with the flag (and the
+build plugin does it). The dev server moved to another port and left `public/hot` pointing at a
+dead URL, which stalled page loads; rebuilt assets and removed the hot file.
+Next: Phase 5 - contact panel, contacts CRUD/search/block, admin settings for inboxes, members,
+teams, labels and canned responses. Accept: contact scoping, block auto-resolves, admin-only
+settings, short-code lookup; suite green (97 tests now).
+
+### 2026-12-12 - Phase 3: thread, composer and actions
+
+Status: complete (commit `ab23452`)
+Changed: `InboxController` now resolves and authorises the URL conversation and ships `thread`
+(last 100 messages with senders and attachments), `members`, `teams`, `labels`,
+`cannedResponses`; `ConversationStatus/Assignment/Label/Read/MessageController` + form requests;
+`AttachmentStore` + `AttachmentFileType::fromMimeType()` (public disk, 5 files, 10 MB, meta
+name/size/mime); `ConversationThread`, `ConversationHeader` (status/assignee/team/label menus),
+`MessageList` (day separators, jump-to-latest, `role=log`), `MessageBubble`, `MessageComposer`
+(IME-safe Enter, reply/note, canned responses, attachments); desk polling now includes the
+thread and posts `seen` on open and on new inbound messages; widget-style anonymous contacts
+fall back to "Visitor". Tests: `tests/Feature/Agent/Conversation*Test.php`.
+Failed: PHPStan level 7 flagged enum casts, `Attachment`/`Message` collection generics and the
+belongsToMany `$pivot`; fixed with model property annotations and by reading members through
+`AccountUser`. A message-only POST is rejected unless an attachment is present.
+Next: Phase 4 - website widget. Accept: token scoping, session resume, reopen-on-message, no
+cross-token leakage; suite green.
+
 ### 2026-12-12 - Design pass: Univoice theme
 
 Status: complete (plan unchanged)

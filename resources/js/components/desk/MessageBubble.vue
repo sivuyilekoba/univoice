@@ -25,7 +25,7 @@ function senderLabel(): string {
     }
 
     return props.message.sender.type === 'contact'
-        ? (props.contactName ?? 'Contact')
+        ? (props.contactName ?? 'Visitor')
         : 'Agent';
 }
 

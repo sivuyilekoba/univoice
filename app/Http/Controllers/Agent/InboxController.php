@@ -104,7 +104,7 @@ class InboxController extends Controller
             'last_activity_at' => $conversation->last_activity_at?->toIso8601String(),
             'contact' => [
                 'id' => $conversation->contact->getKey(),
-                'name' => $conversation->contact->name,
+                'name' => $conversation->contact->name ?: null,
                 'email' => $conversation->contact->email,
                 'blocked' => $conversation->contact->isBlocked(),
             ],
@@ -154,7 +154,7 @@ class InboxController extends Controller
             'last_activity_at' => $conversation->last_activity_at?->toIso8601String(),
             'contact' => [
                 'id' => $conversation->contact->getKey(),
-                'name' => $conversation->contact->name,
+                'name' => $conversation->contact->name ?: null,
                 'email' => $conversation->contact->email,
                 'phone_number' => $conversation->contact->phone_number,
                 'blocked' => $conversation->contact->isBlocked(),

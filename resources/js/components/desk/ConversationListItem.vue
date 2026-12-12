@@ -38,7 +38,7 @@ const timestamp = computed(() =>
 );
 
 const contactName = computed(
-    () => props.conversation.contact.name ?? 'Unknown contact',
+    () => props.conversation.contact.name ?? 'Visitor',
 );
 
 const labels = computed(() => props.conversation.labels.slice(0, 2));
@@ -74,7 +74,7 @@ const ariaLabel = computed(() => {
             class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
             aria-hidden="true"
         >
-            {{ contactInitials(conversation.contact.name) }}
+            {{ contactInitials(contactName) }}
         </span>
 
         <span class="flex min-w-0 flex-1 flex-col gap-1">
