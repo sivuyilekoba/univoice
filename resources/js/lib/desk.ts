@@ -61,8 +61,12 @@ export function contactInitials(name: string | null | undefined): string {
 export function messagePreview(
     lastMessage: ConversationLastMessage | null,
 ): string {
-    if (!lastMessage?.content) {
+    if (!lastMessage) {
         return 'No messages yet';
+    }
+
+    if (!lastMessage.content) {
+        return 'Attachment';
     }
 
     if (lastMessage.is_private) {
@@ -74,6 +78,105 @@ export function messagePreview(
     }
 
     return lastMessage.content;
+}
+
+const messageTimeFormatter = new Intl.DateTimeFormat(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+});
+
+const dayHeadingFormatter = new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+});
+
+const dayHeadingWithYearFormatter = new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+});
+
+/**
+ * Time of day for a message bubble.
+ */
+export function formatMessageTime(value: string | null): string {
+    if (!value) {
+        return '';
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? ''
+        : messageTimeFormatter.format(date);
+}
+
+/**
+ * Local calendar day key used to split the thread into date separators.
+ */
+export function messageDayKey(value: string | null): string {
+    if (!value) {
+        return 'unknown';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'unknown';
+    }
+
+    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
+
+/**
+ * Heading for a day separator: Today, Yesterday, or a short date.
+ */
+export function formatDayLabel(value: string | null): string {
+    if (!value) {
+        return '';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) {
+        return 'Today';
+    }
+
+    if (date.toDateString() === yesterday.toDateString()) {
+        return 'Yesterday';
+    }
+
+    return (
+        date.getFullYear() === today.getFullYear()
+            ? dayHeadingFormatter
+            : dayHeadingWithYearFormatter
+    ).format(date);
+}
+
+export function formatFileSize(bytes: number | null): string {
+    if (!bytes || bytes <= 0) {
+        return '';
+    }
+
+    if (bytes < 1024) {
+        return `${bytes} B`;
+    }
+
+    if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(0)} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export const conversationStatusLabels: Record<ConversationStatusValue, string> =

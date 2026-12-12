@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Controllers\Agent\ConversationAssignmentController;
+use App\Http\Controllers\Agent\ConversationLabelController;
+use App\Http\Controllers\Agent\ConversationReadController;
+use App\Http\Controllers\Agent\ConversationStatusController;
 use App\Http\Controllers\Agent\InboxController;
+use App\Http\Controllers\Agent\MessageController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -13,6 +18,17 @@ Route::middleware(['auth', 'verified', 'account'])->prefix('app')->group(functio
     Route::redirect('/', '/app/inbox');
 
     Route::get('inbox/{conversation?}', [InboxController::class, 'show'])->name('inbox');
+
+    Route::post('conversations/{conversation}/messages', [MessageController::class, 'store'])
+        ->name('conversations.messages');
+    Route::patch('conversations/{conversation}/status', [ConversationStatusController::class, 'update'])
+        ->name('conversations.status');
+    Route::patch('conversations/{conversation}/assignee', [ConversationAssignmentController::class, 'update'])
+        ->name('conversations.assignee');
+    Route::patch('conversations/{conversation}/labels', [ConversationLabelController::class, 'update'])
+        ->name('conversations.labels');
+    Route::post('conversations/{conversation}/seen', [ConversationReadController::class, 'update'])
+        ->name('conversations.seen');
 });
 
 require __DIR__.'/settings.php';

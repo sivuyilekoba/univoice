@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import { Head, router, usePoll } from '@inertiajs/vue3';
+import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
 import { Inbox as InboxIcon, MousePointerClick } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ConversationFilters from '@/components/desk/ConversationFilters.vue';
 import ConversationList from '@/components/desk/ConversationList.vue';
+import ConversationThread from '@/components/desk/ConversationThread.vue';
 import { inbox } from '@/routes';
+import { seen } from '@/routes/conversations';
 import type {
+    CannedResponseOption,
+    ConversationLabel,
     ConversationListItem,
+    ConversationThreadData,
     InboxCounts,
     InboxFilters,
+    MemberOption,
     Paginated,
+    TeamOption,
 } from '@/types';
 
 const props = defineProps<{
@@ -20,12 +27,31 @@ const props = defineProps<{
     counts: InboxCounts;
     conversations: Paginated<ConversationListItem>;
     activeId: number | null;
+    thread: ConversationThreadData | null;
+    members: MemberOption[];
+    teams: TeamOption[];
+    labels: ConversationLabel[];
+    cannedResponses: CannedResponseOption[];
 }>();
+
+const page = usePage();
+
+const currentUserId = computed(() => page.props.auth.user?.id ?? null);
 
 const loading = ref(false);
 
+const PARTIAL_PROPS = [
+    'conversations',
+    'counts',
+    'thread',
+    'members',
+    'teams',
+    'labels',
+    'cannedResponses',
+];
+
 usePoll(4000, {
-    only: ['conversations', 'counts'],
+    only: PARTIAL_PROPS,
 });
 
 /**
@@ -42,7 +68,7 @@ function visit(nextFilters: InboxFilters, conversationId: number | null): void {
         ),
         {},
         {
-            only: ['conversations', 'counts', 'filters', 'activeId'],
+            only: [...PARTIAL_PROPS, 'filters', 'activeId'],
             preserveState: true,
             preserveScroll: true,
             onStart: () => {
@@ -66,6 +92,50 @@ function selectConversation(id: number): void {
 
     visit(props.filters, id);
 }
+
+function closeConversation(): void {
+    visit(props.filters, null);
+}
+
+/**
+ * Record a read receipt whenever the open thread changes or a new customer
+ * message arrives while it is on screen.
+ */
+const lastSeenSignature = ref<string | null>(null);
+
+watch(
+    () => props.thread,
+    (thread) => {
+        if (thread === null) {
+            lastSeenSignature.value = null;
+
+            return;
+        }
+
+        const lastIncoming = thread.messages
+            .filter((message) => message.message_type === 'incoming')
+            .at(-1);
+
+        const signature = `${thread.id}:${lastIncoming?.id ?? 0}`;
+
+        if (signature === lastSeenSignature.value) {
+            return;
+        }
+
+        lastSeenSignature.value = signature;
+
+        router.post(
+            seen.url(thread.id),
+            {},
+            {
+                preserveScroll: true,
+                preserveState: true,
+                only: ['conversations', 'counts'],
+            },
+        );
+    },
+    { immediate: true },
+);
 </script>
 
 <template>
@@ -73,7 +143,8 @@ function selectConversation(id: number): void {
         <Head title="Inbox" />
 
         <aside
-            class="flex w-full min-w-0 flex-col border-r border-border-weak bg-surface-1 md:w-80 lg:w-96"
+            class="w-full min-w-0 flex-col border-r border-border-weak bg-surface-1 md:flex md:w-80 lg:w-96"
+            :class="thread === null ? 'flex' : 'hidden'"
             aria-label="Conversation list"
         >
             <header
@@ -121,10 +192,23 @@ function selectConversation(id: number): void {
         </aside>
 
         <section
-            class="hidden min-w-0 flex-1 flex-col md:flex"
+            class="min-w-0 flex-1 flex-col"
+            :class="thread === null ? 'hidden md:flex' : 'flex'"
             aria-label="Conversation"
         >
+            <ConversationThread
+                v-if="thread !== null"
+                :thread="thread"
+                :members="members"
+                :teams="teams"
+                :labels="labels"
+                :canned-responses="cannedResponses"
+                :current-user-id="currentUserId"
+                @back="closeConversation"
+            />
+
             <div
+                v-else
                 class="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center"
             >
                 <div

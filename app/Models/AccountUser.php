@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property AccountRole $role
  * @property Availability $availability
+ * @property-read User $user
  */
 #[Fillable(['account_id', 'user_id', 'role', 'availability', 'inviter_id', 'active_at'])]
 class AccountUser extends Model

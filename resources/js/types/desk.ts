@@ -79,3 +79,81 @@ export type Paginated<T> = {
     to: number | null;
     links: PaginationLink[];
 };
+
+export type ThreadContact = {
+    id: number;
+    name: string | null;
+    email: string | null;
+    phone_number: string | null;
+    blocked: boolean;
+};
+
+export type ThreadMessageSender = {
+    id: number | null;
+    name: string | null;
+    type: 'user' | 'contact' | null;
+};
+
+export type ThreadAttachment = {
+    id: number;
+    file_type: 'image' | 'audio' | 'video' | 'file';
+    url: string | null;
+    name: string | null;
+    size: number | null;
+};
+
+export type ThreadMessage = {
+    id: number;
+    message_type: 'incoming' | 'outgoing' | 'activity' | 'template';
+    content_type: 'text' | 'input_csat';
+    private: boolean;
+    content: string | null;
+    status: 'sent' | 'delivered' | 'read' | 'failed' | null;
+    created_at: string | null;
+    sender: ThreadMessageSender;
+    attachments: ThreadAttachment[];
+};
+
+export type ConversationThreadData = {
+    id: number;
+    uuid: string;
+    display_id: number;
+    status: ConversationStatusValue;
+    priority: ConversationPriorityValue;
+    waiting_since: string | null;
+    first_reply_created_at: string | null;
+    last_activity_at: string | null;
+    contact: ThreadContact;
+    inbox: {
+        id: number;
+        name: string;
+    };
+    assignee: {
+        id: number;
+        name: string;
+    } | null;
+    team: {
+        id: number;
+        name: string;
+    } | null;
+    labels: ConversationLabel[];
+    messages: ThreadMessage[];
+};
+
+export type MemberOption = {
+    id: number;
+    name: string;
+    role: 'agent' | 'administrator';
+    availability: string;
+};
+
+export type TeamOption = {
+    id: number;
+    name: string;
+};
+
+export type CannedResponseOption = {
+    id: number;
+    short_code: string;
+    content: string;
+};

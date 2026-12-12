@@ -9,6 +9,7 @@ use App\Models\Concerns\BelongsToAccount;
 use Database\Factories\MessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,8 +20,10 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * @property int $conversation_id
  * @property MessageType $message_type
  * @property ContentType $content_type
+ * @property MessageStatus|null $status
  * @property bool $private
  * @property string|null $content
+ * @property-read Collection<int, Attachment> $attachments
  */
 #[Fillable([
     'account_id',

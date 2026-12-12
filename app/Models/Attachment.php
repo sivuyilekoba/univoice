@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $account_id
+ * @property int $message_id
+ * @property string|null $file_path
+ * @property string|null $external_url
+ * @property AttachmentFileType $file_type
+ * @property array<string, mixed>|null $meta
+ */
 #[Fillable([
     'account_id',
     'message_id',
