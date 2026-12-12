@@ -69,15 +69,15 @@ function selectConversation(id: number): void {
 </script>
 
 <template>
-    <Head title="Inbox" />
-
     <div class="flex min-h-0 flex-1">
+        <Head title="Inbox" />
+
         <aside
-            class="flex w-full min-w-0 flex-col border-r border-sidebar-border/60 bg-background md:w-80 lg:w-96"
+            class="flex w-full min-w-0 flex-col border-r border-border-weak bg-surface-1 md:w-80 lg:w-96"
             aria-label="Conversation list"
         >
             <header
-                class="flex shrink-0 items-center gap-2.5 border-b border-sidebar-border/60 px-4 py-3"
+                class="flex shrink-0 items-center gap-2.5 border-b border-border-weak px-4 py-3"
             >
                 <span
                     class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"

@@ -96,7 +96,7 @@ function toggleSort(): void {
             >
                 <span class="truncate">{{ scope.label }}</span>
                 <span
-                    class="rounded-full bg-foreground/10 px-1.5 text-[11px] tabular-nums"
+                    class="hidden rounded-full bg-foreground/10 px-1.5 text-[11px] tabular-nums sm:inline"
                     aria-hidden="true"
                 >
                     {{ scope.count }}

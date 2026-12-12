@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import {
     contactInitials,
     conversationStatusDotClass,
@@ -17,6 +17,16 @@ const props = defineProps<{
 const emit = defineEmits<{
     select: [id: number];
 }>();
+
+/**
+ * Timestamps are formatted with the viewer's locale, which differs from the
+ * SSR runtime. Render them after hydration to avoid a text mismatch.
+ */
+const hydrated = ref(false);
+
+onMounted(() => {
+    hydrated.value = true;
+});
 
 const preview = computed(() => messagePreview(props.conversation.last_message));
 
@@ -50,8 +60,12 @@ const ariaLabel = computed(() => {
 <template>
     <button
         type="button"
-        class="flex w-full items-start gap-3 border-b border-sidebar-border/60 px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
-        :class="active ? 'bg-accent' : 'hover:bg-accent/60'"
+        class="flex w-full items-start gap-3 border-b border-border-weak px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+        :class="
+            active
+                ? 'bg-accent shadow-[inset_3px_0_0_0_var(--primary)]'
+                : 'hover:bg-accent/50'
+        "
         :aria-current="active ? 'true' : undefined"
         :aria-label="ariaLabel"
         @click="emit('select', conversation.id)"
@@ -72,7 +86,7 @@ const ariaLabel = computed(() => {
                     {{ contactName }}
                 </span>
                 <time
-                    v-if="timestamp"
+                    v-if="timestamp && hydrated"
                     class="shrink-0 text-[11px] text-muted-foreground tabular-nums"
                     :datetime="
                         conversation.last_message?.created_at ??

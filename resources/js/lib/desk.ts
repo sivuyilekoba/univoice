@@ -88,7 +88,7 @@ export const conversationStatusDotClass: Record<
     ConversationStatusValue,
     string
 > = {
-    open: 'bg-emerald-500',
+    open: 'bg-primary',
     pending: 'bg-amber-500',
     resolved: 'bg-sky-500',
     snoozed: 'bg-violet-500',

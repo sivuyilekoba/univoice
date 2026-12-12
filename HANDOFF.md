@@ -181,6 +181,26 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-12 - Design pass: Univoice theme
+
+Status: complete (plan unchanged)
+Changed: `resources/css/app.css` now holds the "Tidal Ink" palette - primary deep teal
+`oklch(0.415 0.072 210)`, warm paper canvas `oklch(0.984 0.005 95)`, seafoam accent, dark-teal
+sidebar - plus a full dark scheme, the semantic layer (`surface-1/2`, `border-weak`, bubble and
+widget tokens), Manrope as `--font-sans` and radius 0.75rem. `vite.config.ts` fetches Manrope;
+`app.blade.php` declares `color-scheme` and the matching canvas colours. New equalizer
+`AppLogoIcon`; split-panel `layouts/auth/AuthSimpleLayout`; `Login.vue` drops the passkey block;
+`AppSidebar` navigates Inbox/Settings and no longer links the starter repo; the desk list uses
+`surface-1`, `border-weak` and an inset primary bar for the active row; `Welcome.vue` is a branded
+landing page; `ConversationFilters` hides count chips below `sm` so labels do not truncate.
+Failed: `Inbox.vue` and `Welcome.vue` had fragment roots (`<Head>` + `<div>`), which triggered
+"Extraneous non-props attributes" warnings - `<Head>` now lives inside the single root element.
+`wayfinder:generate` without `--with-form` deleted every `.form()` helper (15 `vue-tsc` errors).
+`npm run build` changes the asset version, so open polling tabs get `409 Conflict` until reloaded.
+Next: Phase 3 - thread, composer and conversation actions, styled with the new tokens. Accept:
+reply stamps first reply, note excluded from unread, activity written, 403 for non-members;
+`php artisan test --compact` green (64 tests) as it is now.
+
 ### 2026-12-12 - Phase 2: agent shell + list
 
 Status: complete
@@ -226,7 +246,11 @@ Next: Phase 1.
 # GOTCHAS
 
 - Run `php artisan wayfinder:generate` after touching routes, else TS route imports break.
+- Wayfinder must be generated with `--with-form`; without it every `.form()` helper is removed.
 - `npm run build` when Vite manifest is stale / "Unable to locate file in Vite manifest".
+- After `npm run build`, tabs still running the old asset version get `409 Conflict` on polling - reload once.
+- A page component needs a single root element; keep `<Head>` inside it or shared props land as stray attrs.
+- This machine already uses ports 8000 and 5173 for another app: run `php artisan serve --port=8010` and `npm run dev` (Vite falls back to 5174).
 - Boost MCP is session-bound; reconnect with `php artisan boost:mcp` if tools vanish.
 - DB is SQLite at `database/database.sqlite`.
 - `display_id` needs `lockForUpdate()` inside a transaction.
