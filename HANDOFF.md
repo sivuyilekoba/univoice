@@ -123,15 +123,15 @@ public/widget.js                  hand-written loader (no build step)
 
 ## Phases
 
-| # | Phase | Deliverables | Done when |
-|---|-------|--------------|-----------|
-| 0 | Ground truth (~0.5d) | Copy HANDOFF.md into repo; browser policy in AGENTS.md; verify Boost; factories/seeders; runnable shell | `php artisan test` green, desk route renders, seeded conversation visible |
-| 1 | Schema, tenancy, invariants (~1.5d) | migrations, models, enums, factories, trait/scope/middleware, policies, ConversationBuilder, MessageBuilder, assignment + label services, `Channel` contract, InboundMessageIngestor | isolation, status transition, first reply, private note, display_id tests pass |
-| 2 | Agent shell + list (~1.5d) | DeskLayout, ConversationList/ListItem/Filters, unread badges, skeleton/empty states, polling | list props/filters/pagination, unread math, visibility policy tests pass |
-| 3 | Thread + composer + actions (~2d) | header, MessageList/MessageBubble/date separators, IME-safe composer, jump-to-latest, status/assignee/label/canned actions, activity messages | reply stamps first reply; note excluded from unread; activity written; 403 for non-members |
-| 4 | Website widget (~2d) | widget/Chat + WidgetLayout, pre-chat form, session/contact resolution, message endpoints, public/widget.js bubble + iframe | token scoping, session resume, reopen-on-message, no cross-token leakage |
-| 5 | Contacts, settings, canned (~1.5d) | contact panel (info, previous conversations, notes), contacts CRUD/search/block, admin settings incl. channel-type-aware inbox shell | contact scoping, block auto-resolves, admin-only settings, short-code lookup |
-| 6 | Hardening + release (~1d) | shortcuts dialog, mobile drawer, focus/aria-live, indexes, eager-loads, perf pass, full gates | pint, phpstan, vue-tsc, `vp check`, full suite green |
+| #   | Phase                               | Deliverables                                                                                                                                                                         | Done when                                                                                  |
+| --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| 0   | Ground truth (~0.5d)                | Copy HANDOFF.md into repo; browser policy in AGENTS.md; verify Boost; factories/seeders; runnable shell                                                                              | `php artisan test` green, desk route renders, seeded conversation visible                  |
+| 1   | Schema, tenancy, invariants (~1.5d) | migrations, models, enums, factories, trait/scope/middleware, policies, ConversationBuilder, MessageBuilder, assignment + label services, `Channel` contract, InboundMessageIngestor | isolation, status transition, first reply, private note, display_id tests pass             |
+| 2   | Agent shell + list (~1.5d)          | DeskLayout, ConversationList/ListItem/Filters, unread badges, skeleton/empty states, polling                                                                                         | list props/filters/pagination, unread math, visibility policy tests pass                   |
+| 3   | Thread + composer + actions (~2d)   | header, MessageList/MessageBubble/date separators, IME-safe composer, jump-to-latest, status/assignee/label/canned actions, activity messages                                        | reply stamps first reply; note excluded from unread; activity written; 403 for non-members |
+| 4   | Website widget (~2d)                | widget/Chat + WidgetLayout, pre-chat form, session/contact resolution, message endpoints, public/widget.js bubble + iframe                                                           | token scoping, session resume, reopen-on-message, no cross-token leakage                   |
+| 5   | Contacts, settings, canned (~1.5d)  | contact panel (info, previous conversations, notes), contacts CRUD/search/block, admin settings incl. channel-type-aware inbox shell                                                 | contact scoping, block auto-resolves, admin-only settings, short-code lookup               |
+| 6   | Hardening + release (~1d)           | shortcuts dialog, mobile drawer, focus/aria-live, indexes, eager-loads, perf pass, full gates                                                                                        | pint, phpstan, vue-tsc, `vp check`, full suite green                                       |
 
 Total ~9.5-10 days of focused work.
 
@@ -142,12 +142,12 @@ contract (`displayName()`, `type`, `send(Message)`), one `InboundMessageIngestor
 widget endpoints and future webhook controllers. Nothing in shared code is named after the
 widget.
 
-| Phase | Scope | Effort |
-|-------|-------|--------|
-| 7 - Email | inbound parse (IMAP or provider webhook), threading via In-Reply-To/References + source_id, outbound mailer, attachments, auto-responder, queue worker | 2-3d |
-| 8 - WhatsApp Cloud API | Meta app + webhook verify, phone_number_id -> inbox, template messages, 24h service window, delivery webhooks, media download | 3-4d |
-| 9 - Facebook Messenger / Instagram | page token + webhook subscription, PSID identity, 24h window + message tags | ~3d |
-| Cross-cutting | outbound `webhooks` table, encrypted provider credentials, per-inbox rate limiting, delivery-status UI | folded in |
+| Phase                              | Scope                                                                                                                                                  | Effort    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| 7 - Email                          | inbound parse (IMAP or provider webhook), threading via In-Reply-To/References + source_id, outbound mailer, attachments, auto-responder, queue worker | 2-3d      |
+| 8 - WhatsApp Cloud API             | Meta app + webhook verify, phone_number_id -> inbox, template messages, 24h service window, delivery webhooks, media download                          | 3-4d      |
+| 9 - Facebook Messenger / Instagram | page token + webhook subscription, PSID identity, 24h window + message tags                                                                            | ~3d       |
+| Cross-cutting                      | outbound `webhooks` table, encrypted provider credentials, per-inbox rate limiting, delivery-status UI                                                 | folded in |
 
 Cheap affordances added during MVP: `Channel` interface (single implementation),
 `InboundMessageIngestor`, nullable `unique(inbox_id, source_id)` on messages, E.164 phone
@@ -181,7 +181,23 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-12 - Phase 2: agent shell + list
+
+Status: complete
+Changed: account-scoped `/app/inbox` route and controller; conversation visibility and unread-count
+scopes; filtered/paginated `ConversationListQuery`; desk layout, list, filters, polling and TS types;
+feature coverage in `tests/Feature/Agent/InboxTest.php`.
+Failed: the 500 on `/app/inbox` was a stale Vite manifest (page file missing) - fixed with
+`npm run build`; scope counts in `ConversationListQuery::counts()` ignored the active scope and are
+now computed from the status-filtered query only; `Illuminate\Contracts\Pagination\LengthAwarePaginator`
+has no `through()`, so the service returns the concrete paginator. `wayfinder:generate` must run with
+`--with-form` or every `.form()` helper disappears.
+Next: Phase 3 - thread, composer and conversation actions. Accept: reply stamps first reply, note
+excluded from unread, activity written, 403 for non-members; `php artisan test --compact` green
+(64 tests) as it is now.
+
 ### 2026-12-12 - Phase 1: schema, tenancy, invariants
+
 Status: complete
 Changed: 21 migrations (accounts -> conversation_reads); enums; models + `BelongsToAccount`
 scope; `CurrentAccount`; `Channel` contract + `Channel\WebWidget`; services
@@ -196,6 +212,7 @@ filters, unread badges, polling. Accept: `/app/inbox` renders seeded conversatio
 suite stays green.
 
 ### 2026-12-12 - Phase 0: bootstrap
+
 Status: complete
 Changed: HANDOFF.md committed to repo root; browser-support policy appended to AGENTS.md;
 Boost MCP unavailable in this session, so `php artisan` used throughout; migrations verified
