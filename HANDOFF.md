@@ -1,0 +1,217 @@
+# HANDOFF
+
+Single source of truth for this build. **Plan is locked** — change it only on an explicit
+decision by the owner, and record that decision under Milestones. Never rewrite history:
+append new milestone entries at the top of the log. Keep the file in the repo root.
+
+---
+
+# PLAN (locked)
+
+## Product
+
+Account-scoped, single-workspace support desk modelled on Chatwoot:
+website widget -> inbox -> contact/contact_inbox (session) -> conversation -> messages.
+Agents work in a three-pane inbox with statuses, assignment, labels, private notes,
+canned responses and a contact panel.
+
+Chatwoot rules that define behaviour:
+
+1. Conversation status: `open | pending | resolved | snoozed`; incoming message on
+   `resolved`/`snoozed` reopens it.
+2. `waiting_since` / `first_reply_created_at` are derived: set on creation and customer
+   messages, cleared by first human public reply and by resolution.
+3. Private notes are `messages.private = true`; excluded from unread and first-reply logic.
+4. `display_id` is per-account (UI/URLs); `uuid` is the public identifier.
+5. `contact_inboxes.source_id` resolves the per-channel visitor session.
+
+## Locked decisions
+
+- **Tenancy:** `accounts` + `account_users` (roles agent/administrator), `account_id` on
+  every tenant table, `BelongsToAccount` trait + global scope, `CurrentAccount`,
+  `EnsureAccountMembership`. One seeded workspace. No switcher. No account id in agent URLs.
+  **No spatie/laravel-multitenancy.** Isolation is covered by tests, not convention.
+- **Tooling:** Laravel Boost MCP only (`database-schema`, `database-query`, `search-docs`,
+  `get-absolute-url`, `browser-logs`, `tinker`, `list-routes`). Fallback: `php artisan`.
+  No MCP server shipped with the app.
+- **Frontend:** this starter's Inertia v3 pattern. Pages in `resources/js/pages`, layouts in
+  `app.ts`, shared props in `HandleInertiaRequests`, Wayfinder for links/posts,
+  `useForm`/`usePoll`/`useHttp`, existing `components/ui`. No vue-router, Pinia, axios or
+  separate API-first SPA.
+- **Styling:** Tailwind v4 + existing oklch tokens extended with a small semantic layer
+  (`surface-1/2`, `border-weak`, bubble variants, runtime `--widget-color`).
+- **Modern Web Guidance:** selective, styling-first; retrieve a guide only when building the
+  matching surface. Applied: `css/size-aware-styling`, `ui-atoms/single-line-overflow`,
+  `css/animate-to-intrinsic-sizes`, `ui-atoms/scroll-position-aware-elements`,
+  `performance/defer-rendering-heavy-content`, `accessibility/respect-os-text-scale`,
+  `forms/ime-safe-enter-submit`, `forms/required-field-feedback`,
+  `forms/validate-input-after-interaction`.
+  Deliberately skipped (covered by reka-ui/shadcn/Inertia): dialog, menu, tooltip, tabs,
+  toasts, view transitions, navigation drawer. Browser policy: Baseline widely available;
+  newly available only with the guide's documented fallback.
+- **Realtime:** polling only. Agent: Inertia `usePoll` partial reloads (~4s). Widget:
+  `useHttp` polling (~3-5s). No websockets.
+- **Channel:** website live chat only (public page + iframe embed + `public/widget.js` +
+  pre-chat form).
+- **Dependencies:** none added in Phases 0-6. `php artisan storage:link` for attachments.
+
+## Scope
+
+**In:** 3-pane desk; list filters (Me/All/Unassigned, status, sort); thread with date
+separators and bubble variants; composer (reply/private note, canned responses, attachments);
+status/assignee/team/labels; activity messages; unread badges; contact panel with previous
+conversations and notes; contacts CRUD/search/block; admin settings for inboxes, members,
+teams, labels, canned responses; widget with pre-chat and session persistence; keyboard
+shortcuts; responsive/mobile.
+
+**Out:** other channels; reports; SLA; CSAT; campaigns; help center; Captain AI; automation
+rules; macros; mentions; custom attributes; saved views; email/push notifications; workspace
+switching; websockets.
+
+## Data model
+
+```
+accounts(id, name, slug, support_email, settings)
+users(existing) + display_name, availability, avatar_path
+account_users(account_id, user_id, role, availability) unique
+
+inboxes(account_id, name, channel_type, channel_id, greeting_*, enable_auto_assignment,
+        timezone, settings json)
+web_widget_channels(website_url, website_token, widget_color, welcome_*, reply_time,
+                    pre_chat_form_enabled, pre_chat_form_options)
+
+contacts(account_id, name, email, phone_number, identifier, last_activity_at, blocked)
+contact_inboxes(contact_id, inbox_id, source_id) unique(inbox_id, source_id)
+
+conversations(account_id, inbox_id, contact_id, contact_inbox_id, assignee_id, team_id,
+              status, priority, uuid, display_id, last_activity_at, last_message_at,
+              first_reply_created_at, waiting_since, snoozed_until, status_changed_at)
+              unique(account_id, display_id)
+
+messages(account_id, inbox_id, conversation_id, sender morph, message_type, content_type,
+         private, content, content_attributes, status, source_id)
+attachments(message_id, account_id, file_path, file_type, external_url, meta)
+
+labels(account_id, title, color) + conversation_labels
+teams(account_id, name, allow_auto_assign) + team_members
+inbox_members | canned_responses | notes
+conversation_reads(conversation_id, user_id, last_seen_at)
+```
+
+Documented divergences from Chatwoot: pivot labels instead of taggable +
+`cached_label_list`; per-agent `conversation_reads` instead of shared `agent_last_seen_at`.
+`display_id` assigned in a transaction with `lockForUpdate()`.
+
+## Routes
+
+```
+/app/inbox/{conversation?}        Agent\InboxController@show
+/app/conversations/{c}/messages   Agent\MessageController@store
+/app/conversations/{c}/status     Agent\ConversationStatusController@update
+/app/conversations/{c}/assignee   Agent\ConversationAssignmentController@update
+/app/conversations/{c}/labels     Agent\ConversationLabelController@update
+/app/conversations/{c}/seen       Agent\ConversationReadController@update
+/app/contacts[/{contact}]         Agent\ContactController
+/app/settings/{inboxes,teams,labels,canned-responses}   Admin\*
+
+/widget/{token}[/embed]           Widget\ChatController
+POST /widget/{token}/session      Widget\SessionController@store
+GET  /widget/{token}/messages     Widget\MessageController@index
+POST /widget/{token}/messages     Widget\MessageController@store
+public/widget.js                  hand-written loader (no build step)
+```
+
+## Phases
+
+| # | Phase | Deliverables | Done when |
+|---|-------|--------------|-----------|
+| 0 | Ground truth (~0.5d) | Copy HANDOFF.md into repo; browser policy in AGENTS.md; verify Boost; factories/seeders; runnable shell | `php artisan test` green, desk route renders, seeded conversation visible |
+| 1 | Schema, tenancy, invariants (~1.5d) | migrations, models, enums, factories, trait/scope/middleware, policies, ConversationBuilder, MessageBuilder, assignment + label services, `Channel` contract, InboundMessageIngestor | isolation, status transition, first reply, private note, display_id tests pass |
+| 2 | Agent shell + list (~1.5d) | DeskLayout, ConversationList/ListItem/Filters, unread badges, skeleton/empty states, polling | list props/filters/pagination, unread math, visibility policy tests pass |
+| 3 | Thread + composer + actions (~2d) | header, MessageList/MessageBubble/date separators, IME-safe composer, jump-to-latest, status/assignee/label/canned actions, activity messages | reply stamps first reply; note excluded from unread; activity written; 403 for non-members |
+| 4 | Website widget (~2d) | widget/Chat + WidgetLayout, pre-chat form, session/contact resolution, message endpoints, public/widget.js bubble + iframe | token scoping, session resume, reopen-on-message, no cross-token leakage |
+| 5 | Contacts, settings, canned (~1.5d) | contact panel (info, previous conversations, notes), contacts CRUD/search/block, admin settings incl. channel-type-aware inbox shell | contact scoping, block auto-resolves, admin-only settings, short-code lookup |
+| 6 | Hardening + release (~1d) | shortcuts dialog, mobile drawer, focus/aria-live, indexes, eager-loads, perf pass, full gates | pint, phpstan, vue-tsc, `vp check`, full suite green |
+
+Total ~9.5-10 days of focused work.
+
+## Planned expansion (post-MVP, schema unchanged)
+
+The channel is the polymorphic seam: `inboxes.channel_type/channel_id`, one `Channel`
+contract (`displayName()`, `type`, `send(Message)`), one `InboundMessageIngestor` shared by
+widget endpoints and future webhook controllers. Nothing in shared code is named after the
+widget.
+
+| Phase | Scope | Effort |
+|-------|-------|--------|
+| 7 - Email | inbound parse (IMAP or provider webhook), threading via In-Reply-To/References + source_id, outbound mailer, attachments, auto-responder, queue worker | 2-3d |
+| 8 - WhatsApp Cloud API | Meta app + webhook verify, phone_number_id -> inbox, template messages, 24h service window, delivery webhooks, media download | 3-4d |
+| 9 - Facebook Messenger / Instagram | page token + webhook subscription, PSID identity, 24h window + message tags | ~3d |
+| Cross-cutting | outbound `webhooks` table, encrypted provider credentials, per-inbox rate limiting, delivery-status UI | folded in |
+
+Cheap affordances added during MVP: `Channel` interface (single implementation),
+`InboundMessageIngestor`, nullable `unique(inbox_id, source_id)` on messages, E.164 phone
+validation, channel-type-aware inbox settings screen.
+
+## Quality gates
+
+Per phase: targeted Pest tests -> `vendor/bin/pint --dirty --format agent` ->
+`phpstan analyse` -> `vue-tsc --noEmit` -> `vp check`.
+Tenancy isolation suite is a release gate. Regenerate Wayfinder after any route change.
+`npm run build` if the Vite manifest is stale.
+
+## Risks
+
+cross-account leakage (tests + middleware) | SQLite write contention (short transactions,
+indexes, Postgres swap available) | polling load (partial reloads, pause when hidden) |
+third-party cookies in iframe (localStorage token) | widget color contrast (compute
+foreground) | scope creep (scope table is the contract).
+
+---
+
+# MILESTONES (newest first, append-only)
+
+Template:
+
+```
+### <date> - Phase <n>: <name>
+Status: complete | partial | blocked
+Changed: <files/paths>
+Failed: <exact error + what was tried, or "none">
+Next: <one concrete action + acceptance criterion>
+```
+
+### 2026-12-12 - Phase 1: schema, tenancy, invariants
+Status: complete
+Changed: 21 migrations (accounts -> conversation_reads); enums; models + `BelongsToAccount`
+scope; `CurrentAccount`; `Channel` contract + `Channel\WebWidget`; services
+(`ConversationBuilder`, `MessageBuilder`, `InboundMessageIngestor`, status/assignment/label);
+`EnsureAccountMembership`; `ConversationPolicy`/`InboxPolicy`; factories; `DatabaseSeeder`;
+tests for account isolation, lifecycle and visibility. `tests/Pest.php` now applies
+`RefreshDatabase` globally (the starter had it commented out, so the stock suite failed).
+Failed: PHPStan hit the 128M default limit (run with `--memory-limit=1G`); level 7 required
+relation generics, fixed with `@return HasMany<Model, $this>` docblocks.
+Next: Phase 2 - agent shell: `DeskLayout`, inbox routes/controllers, conversation list,
+filters, unread badges, polling. Accept: `/app/inbox` renders seeded conversations and the
+suite stays green.
+
+### 2026-12-12 - Phase 0: bootstrap
+Status: complete
+Changed: HANDOFF.md committed to repo root; browser-support policy appended to AGENTS.md;
+Boost MCP unavailable in this session, so `php artisan` used throughout; migrations verified
+with `migrate:fresh --seed` (1 account, 2 conversations, 4 messages); `pint` and `phpstan`
+clean; 55 tests green.
+Failed: none (PHPStan memory limit noted above).
+Next: Phase 1.
+
+---
+
+# GOTCHAS
+
+- Run `php artisan wayfinder:generate` after touching routes, else TS route imports break.
+- `npm run build` when Vite manifest is stale / "Unable to locate file in Vite manifest".
+- Boost MCP is session-bound; reconnect with `php artisan boost:mcp` if tools vanish.
+- DB is SQLite at `database/database.sqlite`.
+- `display_id` needs `lockForUpdate()` inside a transaction.
+- Widget visitor token lives in `localStorage` (iframe third-party cookies are blocked).
+- Modern Web Guidance CLI on Windows: `npx.cmd -y modern-web-guidance@latest search|retrieve`.
