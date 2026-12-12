@@ -1,8 +1,55 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowRight, Inbox, MessageSquareText, Tags } from '@lucide/vue';
+import {
+    ArrowRight,
+    Globe,
+    Inbox,
+    Mail,
+    MessageSquareText,
+    Tags,
+} from '@lucide/vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import ChannelBrandIcon from '@/components/ChannelBrandIcon.vue';
 import { home, inbox, login, register } from '@/routes';
+
+const channels = [
+    {
+        name: 'Website widget',
+        description:
+            'Live chat on your site with a pre-chat form and session resume.',
+        icon: Globe,
+        brand: null,
+        status: 'Live now',
+        live: true,
+    },
+    {
+        name: 'Email',
+        description:
+            'Threaded email replies land in the same queue as every other channel.',
+        icon: Mail,
+        brand: null,
+        status: 'Coming soon',
+        live: false,
+    },
+    {
+        name: 'WhatsApp',
+        description:
+            'Cloud API conversations with the 24-hour service window handled for you.',
+        icon: null,
+        brand: 'whatsapp' as const,
+        status: 'Coming soon',
+        live: false,
+    },
+    {
+        name: 'Facebook Messenger',
+        description:
+            'Page messages and Instagram DMs routed to the same agents and labels.',
+        icon: null,
+        brand: 'messenger' as const,
+        status: 'Coming soon',
+        live: false,
+    },
+];
 
 const features = [
     {
@@ -27,7 +74,7 @@ const features = [
 </script>
 
 <template>
-    <div class="min-h-svh bg-background text-foreground">
+    <div class="min-h-svh overflow-x-clip bg-background text-foreground">
         <Head title="Welcome" />
 
         <header
@@ -100,6 +147,8 @@ const features = [
                         {{ $page.props.name }} keeps every customer message,
                         reply and internal note in one calm workspace — so your
                         team can answer faster and nobody drops a thread.
+                        Website chat today, with email, WhatsApp and Facebook
+                        Messenger on the way.
                     </p>
                     <div class="flex flex-wrap items-center gap-3">
                         <Link
@@ -215,6 +264,78 @@ const features = [
                             </li>
                         </ul>
                     </div>
+                </div>
+            </section>
+
+            <section class="border-y border-border-weak py-10">
+                <div
+                    class="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start"
+                >
+                    <div class="space-y-3">
+                        <p
+                            class="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase"
+                        >
+                            Channels
+                        </p>
+                        <h2
+                            class="text-2xl font-semibold text-balance sm:text-3xl"
+                        >
+                            Meet customers where they already are.
+                        </h2>
+                        <p
+                            class="text-sm leading-relaxed text-muted-foreground"
+                        >
+                            Start with the website widget today. Email, WhatsApp
+                            and Facebook Messenger plug into the same inbox,
+                            assignment rules and reply flow as they ship.
+                        </p>
+                    </div>
+
+                    <ul class="grid gap-3 sm:grid-cols-2">
+                        <li
+                            v-for="channel in channels"
+                            :key="channel.name"
+                            class="flex items-start gap-3 rounded-xl border border-border-weak bg-surface-2 p-4"
+                        >
+                            <span
+                                class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border-weak bg-background text-primary"
+                                aria-hidden="true"
+                            >
+                                <component
+                                    :is="channel.icon"
+                                    v-if="channel.icon"
+                                    class="size-4.5"
+                                />
+                                <ChannelBrandIcon
+                                    v-else-if="channel.brand"
+                                    :name="channel.brand"
+                                    class="size-4.5"
+                                />
+                            </span>
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-sm font-semibold">
+                                        {{ channel.name }}
+                                    </h3>
+                                    <span
+                                        class="rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase"
+                                        :class="
+                                            channel.live
+                                                ? 'bg-primary/10 text-primary'
+                                                : 'bg-muted text-muted-foreground'
+                                        "
+                                    >
+                                        {{ channel.status }}
+                                    </span>
+                                </div>
+                                <p
+                                    class="text-xs leading-relaxed text-muted-foreground"
+                                >
+                                    {{ channel.description }}
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
                 </div>
             </section>
 
