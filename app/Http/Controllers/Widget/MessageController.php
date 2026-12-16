@@ -30,6 +30,8 @@ class MessageController extends Controller
             return response()->json(['messages' => []]);
         }
 
+        abort_if($contactInbox->contact?->isBlocked(), 403, 'This contact is blocked.');
+
         $conversation = $this->sessions->conversation($contactInbox);
 
         return response()->json([
@@ -51,6 +53,7 @@ class MessageController extends Controller
         $contact = $contactInbox->contact;
 
         abort_if($contact === null, 403);
+        abort_if($contact->isBlocked(), 403, 'This contact is blocked.');
 
         $conversation = $this->sessions->conversation($contactInbox);
 

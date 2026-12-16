@@ -69,6 +69,8 @@ class WidgetSession
     {
         $contact = $this->resolveContact($inbox, $data);
 
+        abort_if($contact->isBlocked(), 403, 'This contact is blocked.');
+
         $contactInbox = ContactInbox::query()
             ->where('inbox_id', $inbox->getKey())
             ->where('contact_id', $contact->getKey())

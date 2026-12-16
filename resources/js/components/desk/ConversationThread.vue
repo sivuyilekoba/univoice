@@ -17,10 +17,12 @@ defineProps<{
     labels: ConversationLabel[];
     cannedResponses: CannedResponseOption[];
     currentUserId: number | null;
+    showContactButton?: boolean;
 }>();
 
 const emit = defineEmits<{
     back: [];
+    toggleContact: [];
 }>();
 </script>
 
@@ -32,7 +34,9 @@ const emit = defineEmits<{
             :teams="teams"
             :labels="labels"
             :current-user-id="currentUserId"
+            :show-contact-button="showContactButton"
             @back="emit('back')"
+            @toggle-contact="emit('toggleContact')"
         />
 
         <MessageList

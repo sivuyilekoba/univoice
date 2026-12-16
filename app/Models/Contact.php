@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $account_id
@@ -18,6 +19,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string|null $phone_number
  * @property string|null $identifier
  * @property bool $blocked
+ * @property Carbon|null $last_activity_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 #[Fillable([
     'account_id',
@@ -100,6 +104,6 @@ class Contact extends Model
 
     public function isBlocked(): bool
     {
-        return $this->blocked;
+        return $this->blocked ?? false;
     }
 }

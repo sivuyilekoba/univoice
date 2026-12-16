@@ -19,7 +19,11 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatFileSize } from '@/lib/desk';
+import {
+    formatFileSize,
+    matchShortCodeToken,
+    type ShortCodeToken,
+} from '@/lib/desk';
 import { messages } from '@/routes/conversations';
 import type { CannedResponseOption } from '@/types';
 
@@ -60,6 +64,41 @@ const attachmentError = ref<string | null>(null);
  * keydown handler must ignore those events.
  */
 const composing = ref(false);
+
+/**
+ * Short-code lookup: while the caret sits at the end of a `/token` typed
+ * after whitespace or at the start of the message, suggest matching canned
+ * responses and let Tab/Enter expand the active one.
+ */
+const shortCodeToken = ref<ShortCodeToken | null>(null);
+const activeSuggestion = ref(0);
+
+const suggestions = computed(() => {
+    const token = shortCodeToken.value;
+
+    if (token === null || props.cannedResponses.length === 0) {
+        return [];
+    }
+
+    const query = token.query.toLowerCase();
+
+    return props.cannedResponses
+        .filter((response) => response.short_code.toLowerCase().includes(query))
+        .slice(0, 6);
+});
+
+const showSuggestions = computed(
+    () => shortCodeToken.value !== null && suggestions.value.length > 0,
+);
+
+watch(
+    () => suggestions.value.length,
+    (length) => {
+        if (activeSuggestion.value >= length) {
+            activeSuggestion.value = 0;
+        }
+    },
+);
 
 const isEmpty = computed(
     () => form.content.trim().length === 0 && files.value.length === 0,
@@ -132,6 +171,8 @@ function applyCannedResponse(response: CannedResponseOption): void {
             ? response.content
             : `${form.content}\n${response.content}`;
 
+    shortCodeToken.value = null;
+
     void nextTick(() => {
         const element = textarea.value;
 
@@ -141,15 +182,118 @@ function applyCannedResponse(response: CannedResponseOption): void {
 
         element.focus();
         element.setSelectionRange(element.value.length, element.value.length);
+        resize();
     });
 }
 
-function handleKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter' || event.shiftKey) {
+function syncShortCode(): void {
+    const element = textarea.value;
+
+    if (!element) {
+        shortCodeToken.value = null;
+
         return;
     }
 
+    const position = element.selectionStart ?? form.content.length;
+
+    shortCodeToken.value = matchShortCodeToken(element.value, position);
+    activeSuggestion.value = 0;
+}
+
+function insertSuggestion(response: CannedResponseOption): void {
+    const token = shortCodeToken.value;
+
+    if (token === null) {
+        applyCannedResponse(response);
+
+        return;
+    }
+
+    const current = form.content;
+    const next = `${current.slice(0, token.start)}${response.content}${current.slice(token.end)}`;
+    const caretPosition = token.start + response.content.length;
+
+    form.content = next;
+    shortCodeToken.value = null;
+
+    void nextTick(() => {
+        const element = textarea.value;
+
+        if (!element) {
+            return;
+        }
+
+        element.focus();
+        element.setSelectionRange(caretPosition, caretPosition);
+        resize();
+    });
+}
+
+function onTextareaInput(): void {
+    resize();
+    syncShortCode();
+}
+
+function onTextareaBlur(): void {
+    shortCodeToken.value = null;
+}
+
+function onTextareaKeyup(event: KeyboardEvent): void {
+    if (
+        event.isComposing ||
+        composing.value ||
+        ['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'].includes(event.key)
+    ) {
+        return;
+    }
+
+    syncShortCode();
+}
+
+function handleKeydown(event: KeyboardEvent): void {
     if (event.isComposing || composing.value) {
+        return;
+    }
+
+    if (showSuggestions.value) {
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            activeSuggestion.value =
+                (activeSuggestion.value + 1) % suggestions.value.length;
+
+            return;
+        }
+
+        if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            activeSuggestion.value =
+                (activeSuggestion.value - 1 + suggestions.value.length) %
+                suggestions.value.length;
+
+            return;
+        }
+
+        if (event.key === 'Enter' || event.key === 'Tab') {
+            const suggestion = suggestions.value[activeSuggestion.value];
+
+            if (suggestion) {
+                event.preventDefault();
+                insertSuggestion(suggestion);
+
+                return;
+            }
+        }
+
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            shortCodeToken.value = null;
+
+            return;
+        }
+    }
+
+    if (event.key !== 'Enter' || event.shiftKey) {
         return;
     }
 
@@ -174,6 +318,7 @@ function send(): void {
             form.reset();
             files.value = [];
             attachmentError.value = null;
+            shortCodeToken.value = null;
 
             void nextTick(() => {
                 resize();
@@ -190,7 +335,9 @@ function send(): void {
 </script>
 
 <template>
-    <div class="shrink-0 border-t border-border-weak bg-background px-3 py-3">
+    <div
+        class="relative shrink-0 border-t border-border-weak bg-background px-3 py-3"
+    >
         <div class="mb-2 flex items-center gap-2">
             <div
                 class="flex items-center gap-1 rounded-lg bg-muted p-0.5"
@@ -312,6 +459,17 @@ function send(): void {
             <textarea
                 ref="textarea"
                 v-model="form.content"
+                role="combobox"
+                aria-autocomplete="list"
+                :aria-expanded="showSuggestions"
+                :aria-controls="
+                    showSuggestions ? 'canned-response-suggestions' : undefined
+                "
+                :aria-activedescendant="
+                    showSuggestions
+                        ? `canned-response-option-${activeSuggestion}`
+                        : undefined
+                "
                 rows="1"
                 :aria-label="
                     mode === 'note' ? 'Write a private note' : 'Write a reply'
@@ -319,13 +477,16 @@ function send(): void {
                 :placeholder="
                     mode === 'note'
                         ? 'Write a private note — only your team sees this'
-                        : 'Write a reply…'
+                        : 'Write a reply… Type / for canned responses.'
                 "
                 class="max-h-50 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none"
                 @keydown="handleKeydown"
+                @keyup="onTextareaKeyup"
+                @click="syncShortCode"
+                @blur="onTextareaBlur"
                 @compositionstart="composing = true"
                 @compositionend="composing = false"
-                @input="resize"
+                @input="onTextareaInput"
             />
 
             <Button
@@ -344,7 +505,42 @@ function send(): void {
             aria-hidden="true"
         >
             Enter to send · Shift + Enter for a new line
+            <template v-if="cannedResponses.length > 0">
+                · Type / for canned responses
+            </template>
         </p>
+
+        <ul
+            v-if="showSuggestions"
+            id="canned-response-suggestions"
+            role="listbox"
+            aria-label="Canned responses"
+            class="absolute inset-x-3 bottom-full z-30 mb-2 max-w-sm overflow-hidden rounded-lg border border-border-weak bg-popover text-popover-foreground shadow-lg"
+        >
+            <li
+                v-for="(response, index) in suggestions"
+                :id="`canned-response-option-${index}`"
+                :key="response.id"
+                role="option"
+                :aria-selected="index === activeSuggestion"
+                class="flex cursor-pointer flex-col gap-0.5 px-3 py-2 text-left transition-colors"
+                :class="
+                    index === activeSuggestion
+                        ? 'bg-accent text-accent-foreground'
+                        : 'hover:bg-muted/60'
+                "
+                @mousedown.prevent
+                @mouseenter="activeSuggestion = index"
+                @click="insertSuggestion(response)"
+            >
+                <span class="font-mono text-[11px] font-medium text-primary">
+                    /{{ response.short_code }}
+                </span>
+                <span class="line-clamp-2 text-xs text-muted-foreground">
+                    {{ response.content }}
+                </span>
+            </li>
+        </ul>
 
         <InputError :message="form.errors.content" class="mt-1.5" />
         <InputError :message="attachmentError ?? undefined" class="mt-1.5" />

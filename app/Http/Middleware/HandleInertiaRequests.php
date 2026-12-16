@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Account;
+use App\Models\AccountUser;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +43,20 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'workspace' => function () use ($request): ?array {
+                $account = $request->attributes->get('account');
+                $membership = $request->attributes->get('account_user');
+
+                if (! $account instanceof Account) {
+                    return null;
+                }
+
+                return [
+                    'name' => $account->name,
+                    'is_administrator' => $membership instanceof AccountUser
+                        && $membership->isAdministrator(),
+                ];
+            },
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -11,6 +11,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
+/**
+ * @property string|null $website_url
+ * @property string $website_token
+ * @property string $widget_color
+ * @property string|null $welcome_title
+ * @property string|null $welcome_tagline
+ * @property string $reply_time
+ * @property bool $pre_chat_form_enabled
+ * @property array<string, bool>|null $pre_chat_form_options
+ */
 #[Fillable([
     'website_url',
     'website_token',

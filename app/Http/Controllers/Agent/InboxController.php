@@ -14,6 +14,7 @@ use App\Models\Label;
 use App\Models\Message;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Contacts\ContactPresenter;
 use App\Services\Conversations\ConversationListQuery;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +30,7 @@ class InboxController extends Controller
 
     public function __construct(
         private readonly ConversationListQuery $conversations,
+        private readonly ContactPresenter $contactPresenter,
     ) {}
 
     /**
@@ -49,14 +51,14 @@ class InboxController extends Controller
             ->through(fn (Conversation $row): array => $this->present($row));
 
         return Inertia::render('agent/Inbox', [
-            'workspace' => [
-                'name' => $account->name,
-            ],
             'filters' => $filters,
             'counts' => $this->conversations->counts($user, $filters, $account),
             'conversations' => $paginator,
             'activeId' => $conversation?->getKey(),
             'thread' => $conversation === null ? null : $this->presentThread($conversation),
+            'activeContact' => $conversation === null
+                ? null
+                : $this->contactPresenter->detail($conversation->contact, $user, $account),
             'members' => $this->members($account),
             'teams' => $this->teams($account),
             'labels' => $this->labels($account),

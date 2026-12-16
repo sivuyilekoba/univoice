@@ -157,3 +157,99 @@ export type CannedResponseOption = {
     short_code: string;
     content: string;
 };
+
+export type ContactSummary = {
+    id: number;
+    name: string | null;
+    email: string | null;
+    phone_number: string | null;
+    identifier: string | null;
+    blocked: boolean;
+    last_activity_at: string | null;
+    created_at: string | null;
+};
+
+export type ContactNote = {
+    id: number;
+    content: string;
+    created_at: string | null;
+    author: {
+        id: number;
+        name: string;
+    } | null;
+};
+
+export type ContactConversation = {
+    id: number;
+    display_id: number;
+    status: ConversationStatusValue;
+    waiting_since: string | null;
+    last_activity_at: string | null;
+    inbox: {
+        id: number;
+        name: string;
+    };
+};
+
+export type ContactDetail = ContactSummary & {
+    notes: ContactNote[];
+    conversations: ContactConversation[];
+};
+
+export type WorkspaceSummary = {
+    name: string;
+    is_administrator: boolean;
+};
+
+export type AdminMember = {
+    id: number;
+    name: string;
+    email: string;
+    role: 'agent' | 'administrator';
+    availability: string;
+};
+
+export type AdminInbox = {
+    id: number;
+    name: string;
+    channel_type: string;
+    channel_label: string;
+    is_web_widget: boolean;
+    enable_auto_assignment: boolean;
+    greeting_enabled: boolean;
+    greeting_message: string | null;
+    timezone: string;
+    member_ids: number[];
+    web_widget: {
+        website_url: string | null;
+        website_token: string;
+        widget_color: string;
+        welcome_title: string | null;
+        welcome_tagline: string | null;
+        reply_time: string;
+        pre_chat_form_enabled: boolean;
+        require_email: boolean;
+        embed_script: string;
+    } | null;
+};
+
+export type AdminTeam = {
+    id: number;
+    name: string;
+    description: string | null;
+    allow_auto_assign: boolean;
+    member_ids: number[];
+};
+
+export type AdminLabel = {
+    id: number;
+    title: string;
+    color: string;
+    description: string | null;
+    conversations_count: number;
+};
+
+export type ChannelTypeOption = {
+    value: string;
+    label: string;
+};

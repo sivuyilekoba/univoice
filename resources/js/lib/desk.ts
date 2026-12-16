@@ -196,3 +196,37 @@ export const conversationStatusDotClass: Record<
     resolved: 'bg-sky-500',
     snoozed: 'bg-violet-500',
 };
+
+export type ShortCodeToken = {
+    start: number;
+    end: number;
+    query: string;
+};
+
+/**
+ * The `/short_code` token immediately before the caret, if any. Used by the
+ * composer to open canned-response suggestions while typing.
+ */
+export function matchShortCodeToken(
+    value: string,
+    caret: number,
+): ShortCodeToken | null {
+    if (caret < 1 || caret > value.length) {
+        return null;
+    }
+
+    const before = value.slice(0, caret);
+    const match = /(^|\s)\/([a-zA-Z0-9_-]*)$/.exec(before);
+
+    if (!match) {
+        return null;
+    }
+
+    const query = match[2] ?? '';
+
+    return {
+        start: before.length - query.length - 1,
+        end: caret,
+        query,
+    };
+}

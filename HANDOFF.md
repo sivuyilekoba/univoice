@@ -181,6 +181,28 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-16 - Phase 5: contacts, settings and canned responses
+
+Status: complete
+Changed: contact panel (`ContactPanel`) in an xl inline aside and mobile Sheet on the desk,
+with contact info, previous conversations and notes; contacts page (`agent/Contacts`, layouts
+via `DeskLayout` top nav) with search/pagination, CRUD, block/unblock and notes; admin settings
+shell and pages for inboxes (channel-type-aware website widget fields + embed script), members,
+teams, labels and canned responses; `/app/settings/members` added for role management;
+`EnsureAccountAdministrator` (`account.admin`) guards settings, with middleware priority so
+account scoping runs before route bindings; blocked contacts are rejected on widget start,
+polling and message send, and blocking auto-resolves all non-resolved conversations with
+activity messages; composer `/short_code` typeahead (`matchShortCodeToken`) expands canned
+responses at the caret with keyboard navigation and accessible listbox. Tests:
+`tests/Feature/Agent/{ContactTest,ContactBlockTest}.php` and
+`tests/Feature/Admin/{SettingsAccessTest,InboxSettingsTest,TeamSettingsTest,LabelSettingsTest,CannedResponseSettingsTest,MemberSettingsTest}.php`.
+Failed: `Contact::isBlocked()` returned null on freshly created models (DB default not
+hydrated) - fixed with a null fallback; PHPStan flagged untyped Contact timestamps and
+WebWidget `pre_chat_form_options` - fixed with model property annotations. All gates green
+(pint, PHPStan, vue-tsc, `vp check`, `npm run build`; 151 tests, 995 assertions).
+Next: Phase 6 - hardening and release: shortcuts dialog, mobile drawer, focus/aria-live,
+indexes/eager-loads/perf pass, full gates; suite is green (151 tests now).
+
 ### 2026-12-12 - Phase 4: website widget
 
 Status: complete

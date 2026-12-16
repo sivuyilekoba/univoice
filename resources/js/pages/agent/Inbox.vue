@@ -2,13 +2,22 @@
 import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
 import { Inbox as InboxIcon, MousePointerClick } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import ContactPanel from '@/components/desk/ContactPanel.vue';
 import ConversationFilters from '@/components/desk/ConversationFilters.vue';
 import ConversationList from '@/components/desk/ConversationList.vue';
 import ConversationThread from '@/components/desk/ConversationThread.vue';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+} from '@/components/ui/sheet';
 import { inbox } from '@/routes';
 import { seen } from '@/routes/conversations';
 import type {
     CannedResponseOption,
+    ContactDetail,
     ConversationLabel,
     ConversationListItem,
     ConversationThreadData,
@@ -22,12 +31,14 @@ import type {
 const props = defineProps<{
     workspace: {
         name: string;
+        is_administrator?: boolean;
     };
     filters: InboxFilters;
     counts: InboxCounts;
     conversations: Paginated<ConversationListItem>;
     activeId: number | null;
     thread: ConversationThreadData | null;
+    activeContact: ContactDetail | null;
     members: MemberOption[];
     teams: TeamOption[];
     labels: ConversationLabel[];
@@ -40,10 +51,13 @@ const currentUserId = computed(() => page.props.auth.user?.id ?? null);
 
 const loading = ref(false);
 
+const contactSheetOpen = ref(false);
+
 const PARTIAL_PROPS = [
     'conversations',
     'counts',
     'thread',
+    'activeContact',
     'members',
     'teams',
     'labels',
@@ -102,6 +116,13 @@ function closeConversation(): void {
  * message arrives while it is on screen.
  */
 const lastSeenSignature = ref<string | null>(null);
+
+watch(
+    () => props.activeId,
+    () => {
+        contactSheetOpen.value = false;
+    },
+);
 
 watch(
     () => props.thread,
@@ -192,20 +213,35 @@ watch(
         </aside>
 
         <section
-            class="min-w-0 flex-1 flex-col"
-            :class="thread === null ? 'hidden md:flex' : 'flex'"
+            class="min-w-0 flex-1"
+            :class="
+                thread === null ? 'hidden flex-col md:flex' : 'flex flex-row'
+            "
             aria-label="Conversation"
         >
-            <ConversationThread
-                v-if="thread !== null"
-                :thread="thread"
-                :members="members"
-                :teams="teams"
-                :labels="labels"
-                :canned-responses="cannedResponses"
-                :current-user-id="currentUserId"
-                @back="closeConversation"
-            />
+            <template v-if="thread !== null">
+                <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+                    <ConversationThread
+                        :thread="thread"
+                        :members="members"
+                        :teams="teams"
+                        :labels="labels"
+                        :canned-responses="cannedResponses"
+                        :current-user-id="currentUserId"
+                        :show-contact-button="activeContact !== null"
+                        @back="closeConversation"
+                        @toggle-contact="contactSheetOpen = true"
+                    />
+                </div>
+
+                <aside
+                    v-if="activeContact !== null"
+                    class="hidden w-80 shrink-0 border-l border-border-weak xl:flex"
+                    aria-label="Contact details"
+                >
+                    <ContactPanel :contact="activeContact" />
+                </aside>
+            </template>
 
             <div
                 v-else
@@ -227,5 +263,22 @@ watch(
                 </div>
             </div>
         </section>
+
+        <Sheet v-model:open="contactSheetOpen">
+            <SheetContent side="right" class="w-full gap-0 p-0 sm:max-w-sm">
+                <SheetHeader class="sr-only">
+                    <SheetTitle>Contact details</SheetTitle>
+                    <SheetDescription>
+                        Contact information, previous conversations, and notes.
+                    </SheetDescription>
+                </SheetHeader>
+                <div
+                    v-if="activeContact !== null"
+                    class="flex min-h-0 flex-1 flex-col overflow-hidden"
+                >
+                    <ContactPanel :contact="activeContact" />
+                </div>
+            </SheetContent>
+        </Sheet>
     </div>
 </template>

@@ -4,6 +4,7 @@ import {
     ArrowLeft,
     Check,
     ChevronDown,
+    Info,
     ShieldCheck,
     Tag,
     UserRound,
@@ -43,10 +44,12 @@ const props = defineProps<{
     teams: TeamOption[];
     labels: ConversationLabel[];
     currentUserId: number | null;
+    showContactButton?: boolean;
 }>();
 
 const emit = defineEmits<{
     back: [];
+    toggleContact: [];
 }>();
 
 const statuses: ConversationStatusValue[] = [
@@ -170,6 +173,17 @@ function toggleLabel(labelId: number): void {
             >
                 Awaiting reply
             </span>
+
+            <Button
+                v-if="showContactButton"
+                variant="ghost"
+                size="icon-sm"
+                class="shrink-0 text-muted-foreground xl:hidden"
+                aria-label="Open contact details"
+                @click="emit('toggleContact')"
+            >
+                <Info class="size-4" aria-hidden="true" />
+            </Button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
