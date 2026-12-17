@@ -181,6 +181,13 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-17 - Phase 6: hardening and release
+
+Status: complete
+Changed: keyboard shortcuts dialog (`desk/ShortcutsDialog`) wired through `DeskLayout` (header button, drawer item, global `?`), plus `j`/`k` conversation navigation and `c` composer focus in `agent/Inbox` guarded against editable targets, IME composition and open overlays; focus moves to the thread/list on selection and close with a polite `role="status"` announcement; composer focus is exposed through `ConversationThread`/`MessageComposer`; responsive workspace navigation drawer (`Sheet`) with desktop nav and skip link preserved; reduced-motion CSS in `app.css`; contacts result summary is a live status region. Performance: migration `2026_12_17_120415_add_desk_performance_indexes` adds composite indexes for inbox/team visibility, contact inbox lookup, contact/conversation activity, unread messages, attachments, notes, labels and blocked counts; `InboxController` wraps `thread`, `activeContact`, `members`, `teams`, `labels` and `cannedResponses` in lazy props and eager-loads active conversation relations, so partial reloads skip unrequested queries; desk polling requests only `conversations`, `counts`, `thread` and `activeContact`; `WidgetSession` eager-loads contact/inbox and sets relations on started sessions. Tests: `tests/Feature/DeskPerformanceTest.php` (composite index presence, flat desk query count as the list grows, partial reload skips unrequested props). Full suite green (154 tests, 1021 assertions); gates green (`pint --dirty`, PHPStan, `vue-tsc --noEmit`, `vp check`, `npm run build`).
+Failed: `vp check` reported formatting in `ShortcutsDialog.vue` and `Inbox.vue` - fixed with `vp check --fix`; the partial-reload query assertion first banned `messages`, but list previews eager-load `lastMessage`, so the assertion now targets only the skipped static props (`teams`, `canned_responses`, `notes`).
+Next: None - Phase 6 closes the locked MVP; post-MVP expansion (Phase 7+) awaits owner decision. Open polling tabs need one reload after the rebuild (asset version changed).
+
 ### 2026-12-16 - Phase 5: contacts, settings and canned responses
 
 Status: complete

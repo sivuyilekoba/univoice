@@ -357,7 +357,11 @@ function submitNote(): void {
                     </button>
                 </form>
 
-                <p class="text-[11px] text-muted-foreground tabular-nums">
+                <p
+                    role="status"
+                    aria-live="polite"
+                    class="text-[11px] text-muted-foreground tabular-nums"
+                >
                     {{ contacts.total }} matching · {{ counts.total }} total ·
                     {{ counts.blocked }} blocked
                 </p>

@@ -54,7 +54,7 @@ class WidgetSession
         }
 
         return ContactInbox::query()
-            ->with('contact')
+            ->with(['contact', 'inbox'])
             ->where('inbox_id', $inbox->getKey())
             ->where('source_id', $sourceId)
             ->first();
@@ -85,6 +85,9 @@ class WidgetSession
         }
 
         $request->session()->put($this->key($inbox), $contactInbox->source_id);
+
+        $contactInbox->setRelation('contact', $contact);
+        $contactInbox->setRelation('inbox', $inbox);
 
         return $contactInbox;
     }

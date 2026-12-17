@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, router, usePage, usePoll } from '@inertiajs/vue3';
 import { Inbox as InboxIcon, MousePointerClick } from '@lucide/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import ContactPanel from '@/components/desk/ContactPanel.vue';
 import ConversationFilters from '@/components/desk/ConversationFilters.vue';
 import ConversationList from '@/components/desk/ConversationList.vue';
@@ -53,19 +53,26 @@ const loading = ref(false);
 
 const contactSheetOpen = ref(false);
 
-const PARTIAL_PROPS = [
-    'conversations',
-    'counts',
-    'thread',
-    'activeContact',
-    'members',
-    'teams',
-    'labels',
-    'cannedResponses',
-];
+const listPanel = ref<HTMLElement | null>(null);
+
+const threadPanel = ref<HTMLElement | null>(null);
+
+const conversationThread = ref<InstanceType<typeof ConversationThread> | null>(
+    null,
+);
+
+const announcement = ref('');
+
+/**
+ * Poll only the data that changes while agents work; the static option lists
+ * are fetched on full visits and partial navigation reloads.
+ */
+const POLL_PROPS = ['conversations', 'counts', 'thread', 'activeContact'];
+
+const VISIT_PROPS = [...POLL_PROPS, 'filters', 'activeId'];
 
 usePoll(4000, {
-    only: PARTIAL_PROPS,
+    only: POLL_PROPS,
 });
 
 /**
@@ -82,7 +89,7 @@ function visit(nextFilters: InboxFilters, conversationId: number | null): void {
         ),
         {},
         {
-            only: [...PARTIAL_PROPS, 'filters', 'activeId'],
+            only: VISIT_PROPS,
             preserveState: true,
             preserveScroll: true,
             onStart: () => {
@@ -119,10 +126,119 @@ const lastSeenSignature = ref<string | null>(null);
 
 watch(
     () => props.activeId,
-    () => {
+    async (activeId) => {
         contactSheetOpen.value = false;
+
+        await nextTick();
+
+        if (activeId === null) {
+            announcement.value =
+                'Conversation closed. Showing the conversation list.';
+            listPanel.value?.focus();
+
+            return;
+        }
+
+        const name =
+            props.thread?.contact.name ??
+            props.conversations.data.find((item) => item.id === activeId)
+                ?.contact.name ??
+            'Visitor';
+
+        announcement.value = `Opened conversation with ${name}.`;
+        threadPanel.value?.focus();
     },
+    { immediate: false },
 );
+
+function isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) {
+        return false;
+    }
+
+    return (
+        target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+    );
+}
+
+function hasOpenOverlay(): boolean {
+    return (
+        document.querySelector(
+            '[role="dialog"], [role="menu"], [role="listbox"]',
+        ) !== null
+    );
+}
+
+function moveSelection(direction: 1 | -1): void {
+    const items = props.conversations.data;
+
+    if (items.length === 0) {
+        return;
+    }
+
+    const currentIndex = items.findIndex((item) => item.id === props.activeId);
+    const nextIndex =
+        currentIndex === -1
+            ? direction === 1
+                ? 0
+                : items.length - 1
+            : currentIndex + direction;
+    const next = items[nextIndex];
+
+    if (!next) {
+        return;
+    }
+
+    selectConversation(next.id);
+}
+
+/**
+ * Desk-wide list navigation (`j`/`k`) and composer focus (`c`), skipped
+ * while typing, composing with an IME, or when an overlay owns the keyboard.
+ */
+function onGlobalKeydown(event: KeyboardEvent): void {
+    if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        isEditableTarget(event.target) ||
+        hasOpenOverlay()
+    ) {
+        return;
+    }
+
+    const key = event.key.toLowerCase();
+
+    if (key === 'j') {
+        event.preventDefault();
+        moveSelection(1);
+
+        return;
+    }
+
+    if (key === 'k') {
+        event.preventDefault();
+        moveSelection(-1);
+
+        return;
+    }
+
+    if (key === 'c' && props.thread !== null) {
+        event.preventDefault();
+        conversationThread.value?.focusComposer();
+    }
+}
+
+onMounted(() => {
+    window.addEventListener('keydown', onGlobalKeydown);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', onGlobalKeydown);
+});
 
 watch(
     () => props.thread,
@@ -164,7 +280,9 @@ watch(
         <Head title="Inbox" />
 
         <aside
-            class="w-full min-w-0 flex-col border-r border-border-weak bg-surface-1 md:flex md:w-80 lg:w-96"
+            ref="listPanel"
+            tabindex="-1"
+            class="w-full min-w-0 flex-col border-r border-border-weak bg-surface-1 outline-none md:flex md:w-80 lg:w-96"
             :class="thread === null ? 'flex' : 'hidden'"
             aria-label="Conversation list"
         >
@@ -213,7 +331,9 @@ watch(
         </aside>
 
         <section
-            class="min-w-0 flex-1"
+            ref="threadPanel"
+            tabindex="-1"
+            class="min-w-0 flex-1 outline-none"
             :class="
                 thread === null ? 'hidden flex-col md:flex' : 'flex flex-row'
             "
@@ -222,6 +342,7 @@ watch(
             <template v-if="thread !== null">
                 <div class="flex min-h-0 min-w-0 flex-1 flex-col">
                     <ConversationThread
+                        ref="conversationThread"
                         :thread="thread"
                         :members="members"
                         :teams="teams"
@@ -263,6 +384,10 @@ watch(
                 </div>
             </div>
         </section>
+
+        <p role="status" aria-live="polite" aria-atomic="true" class="sr-only">
+            {{ announcement }}
+        </p>
 
         <Sheet v-model:open="contactSheetOpen">
             <SheetContent side="right" class="w-full gap-0 p-0 sm:max-w-sm">

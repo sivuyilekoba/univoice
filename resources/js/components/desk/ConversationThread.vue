@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import ConversationHeader from '@/components/desk/ConversationHeader.vue';
 import MessageComposer from '@/components/desk/MessageComposer.vue';
 import MessageList from '@/components/desk/MessageList.vue';
@@ -24,6 +25,14 @@ const emit = defineEmits<{
     back: [];
     toggleContact: [];
 }>();
+
+const composer = ref<InstanceType<typeof MessageComposer> | null>(null);
+
+function focusComposer(): void {
+    composer.value?.focus();
+}
+
+defineExpose({ focusComposer });
 </script>
 
 <template>
@@ -45,6 +54,7 @@ const emit = defineEmits<{
         />
 
         <MessageComposer
+            ref="composer"
             :conversation-id="thread.id"
             :canned-responses="cannedResponses"
         />

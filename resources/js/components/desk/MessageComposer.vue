@@ -122,11 +122,17 @@ watch(
     },
 );
 
+function focus(): void {
+    textarea.value?.focus();
+}
+
 function setMode(next: 'reply' | 'note'): void {
     mode.value = next;
     form.private = next === 'note';
-    void nextTick(() => textarea.value?.focus());
+    void nextTick(focus);
 }
+
+defineExpose({ focus });
 
 function openFilePicker(): void {
     fileInput.value?.click();

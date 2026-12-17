@@ -55,14 +55,14 @@ class InboxController extends Controller
             'counts' => $this->conversations->counts($user, $filters, $account),
             'conversations' => $paginator,
             'activeId' => $conversation?->getKey(),
-            'thread' => $conversation === null ? null : $this->presentThread($conversation),
-            'activeContact' => $conversation === null
+            'thread' => fn () => $conversation === null ? null : $this->presentThread($conversation),
+            'activeContact' => fn () => $conversation === null
                 ? null
                 : $this->contactPresenter->detail($conversation->contact, $user, $account),
-            'members' => $this->members($account),
-            'teams' => $this->teams($account),
-            'labels' => $this->labels($account),
-            'cannedResponses' => $this->cannedResponses($account),
+            'members' => fn () => $this->members($account),
+            'teams' => fn () => $this->teams($account),
+            'labels' => fn () => $this->labels($account),
+            'cannedResponses' => fn () => $this->cannedResponses($account),
         ]);
     }
 
@@ -77,7 +77,9 @@ class InboxController extends Controller
             return null;
         }
 
-        $model = Conversation::query()->find((int) $conversation);
+        $model = Conversation::query()
+            ->with(['contact', 'inbox', 'assignee', 'team', 'labels'])
+            ->find((int) $conversation);
 
         abort_if($model === null, 404);
 
