@@ -5,10 +5,12 @@ import {
     MessageSquareText,
     Paperclip,
     Send,
+    Sparkles,
     SquarePen,
     X,
 } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
+import ConversationAiDraftDialog from '@/components/desk/ConversationAiDraftDialog.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +32,7 @@ import type { CannedResponseOption } from '@/types';
 const props = defineProps<{
     conversationId: number;
     cannedResponses: CannedResponseOption[];
+    aiConfigured?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -50,6 +53,8 @@ const form = useForm<{
 });
 
 const mode = ref<'reply' | 'note'>('reply');
+
+const aiDraftOpen = ref(false);
 
 const textarea = ref<HTMLTextAreaElement | null>(null);
 
@@ -236,6 +241,27 @@ function insertSuggestion(response: CannedResponseOption): void {
     });
 }
 
+function applyAiDraft(draft: string): void {
+    form.content = draft;
+    form.private = false;
+    mode.value = 'reply';
+    shortCodeToken.value = null;
+
+    void nextTick(() => {
+        const element = textarea.value;
+
+        if (element) {
+            element.focus();
+            element.setSelectionRange(
+                element.value.length,
+                element.value.length,
+            );
+        }
+
+        resize();
+    });
+}
+
 function onTextareaInput(): void {
     resize();
     syncShortCode();
@@ -379,6 +405,17 @@ function send(): void {
                     Note
                 </button>
             </div>
+
+            <Button
+                v-if="aiConfigured && mode === 'reply'"
+                variant="ghost"
+                size="sm"
+                class="text-muted-foreground"
+                @click="aiDraftOpen = true"
+            >
+                <Sparkles class="size-3.5" aria-hidden="true" />
+                Draft with AI
+            </Button>
 
             <DropdownMenu v-if="cannedResponses.length > 0">
                 <DropdownMenuTrigger as-child>
@@ -554,6 +591,13 @@ function send(): void {
             v-if="!attachmentError"
             :message="form.errors.attachments"
             class="mt-1.5"
+        />
+
+        <ConversationAiDraftDialog
+            v-model:open="aiDraftOpen"
+            :conversation-id="conversationId"
+            :current-draft="form.content"
+            @apply="applyAiDraft"
         />
     </div>
 </template>

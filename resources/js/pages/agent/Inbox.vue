@@ -43,6 +43,7 @@ const props = defineProps<{
     teams: TeamOption[];
     labels: ConversationLabel[];
     cannedResponses: CannedResponseOption[];
+    aiConfigured: boolean;
 }>();
 
 const page = usePage();
@@ -356,6 +357,7 @@ watch(
                         :canned-responses="cannedResponses"
                         :current-user-id="currentUserId"
                         :show-contact-button="activeContact !== null"
+                        :ai-configured="aiConfigured"
                         @back="closeConversation"
                         @toggle-contact="contactSheetOpen = true"
                     />

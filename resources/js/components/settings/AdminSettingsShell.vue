@@ -5,6 +5,7 @@ import {
     LayoutGrid,
     MessageSquareText,
     Settings,
+    Sparkles,
     Tag,
     Users,
     Wrench,
@@ -12,6 +13,7 @@ import {
 import { computed } from 'vue';
 import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { index as aiIndex } from '@/routes/settings/ai';
 import { index as cannedResponsesIndex } from '@/routes/settings/canned-responses';
 import { index as inboxesIndex } from '@/routes/settings/inboxes';
 import { index as labelsIndex } from '@/routes/settings/labels';
@@ -53,6 +55,11 @@ const navItems: NavItem[] = [
         title: 'Canned responses',
         href: cannedResponsesIndex(),
         icon: MessageSquareText,
+    },
+    {
+        title: 'AI',
+        href: aiIndex(),
+        icon: Sparkles,
     },
 ];
 </script>

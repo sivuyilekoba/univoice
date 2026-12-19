@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'openai' => [
+        'base_uri' => env('OPENAI_BASE_URI', 'https://openrouter.ai/api/v1'),
+        'model' => env('OPENAI_MODEL', 'openrouter/free'),
+        'timeout' => (int) env('OPENAI_TIMEOUT', 30),
+    ],
+
 ];

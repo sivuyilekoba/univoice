@@ -14,6 +14,7 @@ use App\Models\Label;
 use App\Models\Message;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Ai\AiSettings;
 use App\Services\Contacts\ContactPresenter;
 use App\Services\Conversations\ConversationListQuery;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,7 @@ class InboxController extends Controller
     public function __construct(
         private readonly ConversationListQuery $conversations,
         private readonly ContactPresenter $contactPresenter,
+        private readonly AiSettings $aiSettings,
     ) {}
 
     /**
@@ -63,6 +65,7 @@ class InboxController extends Controller
             'teams' => fn () => $this->teams($account),
             'labels' => fn () => $this->labels($account),
             'cannedResponses' => fn () => $this->cannedResponses($account),
+            'aiConfigured' => fn () => $this->aiSettings->isConfigured($account),
         ]);
     }
 

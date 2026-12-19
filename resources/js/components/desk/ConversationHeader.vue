@@ -6,11 +6,13 @@ import {
     ChevronDown,
     Info,
     ShieldCheck,
+    Sparkles,
     Tag,
     UserRound,
     Users,
 } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import ConversationAiSummaryDialog from '@/components/desk/ConversationAiSummaryDialog.vue';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -45,7 +47,10 @@ const props = defineProps<{
     labels: ConversationLabel[];
     currentUserId: number | null;
     showContactButton?: boolean;
+    aiConfigured?: boolean;
 }>();
+
+const summaryOpen = ref(false);
 
 const emit = defineEmits<{
     back: [];
@@ -390,6 +395,17 @@ function toggleLabel(labelId: number): void {
                 </DropdownMenuContent>
             </DropdownMenu>
 
+            <Button
+                v-if="aiConfigured"
+                variant="outline"
+                size="sm"
+                class="gap-1.5"
+                @click="summaryOpen = true"
+            >
+                <Sparkles class="size-3.5" aria-hidden="true" />
+                Summarize
+            </Button>
+
             <span
                 v-if="thread.first_reply_created_at === null"
                 class="hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex"
@@ -417,5 +433,10 @@ function toggleLabel(labelId: number): void {
                 {{ label.title }}
             </li>
         </ul>
+
+        <ConversationAiSummaryDialog
+            v-model:open="summaryOpen"
+            :conversation-id="thread.id"
+        />
     </header>
 </template>

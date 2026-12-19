@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AiSettingsController;
 use App\Http\Controllers\Admin\CannedResponseController;
 use App\Http\Controllers\Admin\InboxController as AdminInboxController;
 use App\Http\Controllers\Admin\LabelController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\Agent\AiController;
 use App\Http\Controllers\Agent\ContactController;
 use App\Http\Controllers\Agent\ContactNoteController;
 use App\Http\Controllers\Agent\ConversationAssignmentController;
@@ -40,6 +42,13 @@ Route::middleware(['auth', 'verified', 'account'])->prefix('app')->group(functio
     Route::post('conversations/{conversation}/seen', [ConversationReadController::class, 'update'])
         ->name('conversations.seen');
 
+    Route::post('conversations/{conversation}/ai/summary', [AiController::class, 'summary'])
+        ->middleware('throttle:ai')
+        ->name('conversations.ai.summary');
+    Route::post('conversations/{conversation}/ai/reply', [AiController::class, 'reply'])
+        ->middleware('throttle:ai')
+        ->name('conversations.ai.reply');
+
     Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
     Route::post('contacts', [ContactController::class, 'store'])->name('contacts.store');
     Route::get('contacts/{contact}', [ContactController::class, 'show'])->name('contacts.show');
@@ -49,6 +58,10 @@ Route::middleware(['auth', 'verified', 'account'])->prefix('app')->group(functio
     Route::post('contacts/{contact}/notes', [ContactNoteController::class, 'store'])->name('contacts.notes.store');
 
     Route::middleware('account.admin')->prefix('settings')->name('settings.')->group(function () {
+        Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
+        Route::patch('ai', [AiSettingsController::class, 'update'])->name('ai.update');
+        Route::delete('ai', [AiSettingsController::class, 'destroy'])->name('ai.destroy');
+
         Route::get('inboxes', [AdminInboxController::class, 'index'])->name('inboxes.index');
         Route::post('inboxes', [AdminInboxController::class, 'store'])->name('inboxes.store');
         Route::patch('inboxes/{inbox}', [AdminInboxController::class, 'update'])->name('inboxes.update');

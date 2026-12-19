@@ -19,6 +19,7 @@ defineProps<{
     cannedResponses: CannedResponseOption[];
     currentUserId: number | null;
     showContactButton?: boolean;
+    aiConfigured?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -44,6 +45,7 @@ defineExpose({ focusComposer });
             :labels="labels"
             :current-user-id="currentUserId"
             :show-contact-button="showContactButton"
+            :ai-configured="aiConfigured"
             @back="emit('back')"
             @toggle-contact="emit('toggleContact')"
         />
@@ -57,6 +59,7 @@ defineExpose({ focusComposer });
             ref="composer"
             :conversation-id="thread.id"
             :canned-responses="cannedResponses"
+            :ai-configured="aiConfigured"
         />
     </div>
 </template>

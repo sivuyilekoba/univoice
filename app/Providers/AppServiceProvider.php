@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +27,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Throttle AI requests per signed-in user so a single agent cannot burn
+     * through the workspace's provider quota.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('ai', function (Request $request): Limit {
+            $key = $request->user()?->getKey() ?? $request->ip();
+
+            return Limit::perMinute(20)->by('ai:'.$key);
+        });
     }
 
     /**

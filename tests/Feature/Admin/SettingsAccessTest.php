@@ -27,6 +27,7 @@ it('renders every settings page for an administrator', function (string $routeNa
     ['settings.teams.index', 'agent/settings/Teams'],
     ['settings.labels.index', 'agent/settings/Labels'],
     ['settings.canned-responses.index', 'agent/settings/CannedResponses'],
+    ['settings.ai.index', 'agent/settings/Ai'],
 ]);
 
 it('forbids agents from opening settings pages', function (string $routeName): void {
@@ -39,6 +40,7 @@ it('forbids agents from opening settings pages', function (string $routeName): v
     'settings.teams.index',
     'settings.labels.index',
     'settings.canned-responses.index',
+    'settings.ai.index',
 ]);
 
 it('forbids agents from mutating settings', function (): void {
@@ -58,6 +60,10 @@ it('forbids agents from mutating settings', function (): void {
 
     $this->actingAs($this->agent)
         ->post(route('settings.teams.store'), ['name' => 'Nope'])
+        ->assertForbidden();
+
+    $this->actingAs($this->agent)
+        ->patch(route('settings.ai.update'), ['api_key' => 'sk-or-v1-agent-key-1234'])
         ->assertForbidden();
 
     $this->actingAs($this->agent)

@@ -181,6 +181,20 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-19 - Feature: AI summaries and draft replies
+
+Status: complete (owner-approved addition to the locked MVP)
+Changed: Added `openai-php/client` `^0.22.0` (owner-approved dependency) configured in `config/services.php` (`services.openai`: base URI `https://openrouter.ai/api/v1`, model `openrouter/free`, timeout 30s; `OPENAI_BASE_URI`/`OPENAI_MODEL`/`OPENAI_TIMEOUT` overridable via env, documented in `.env.example`). `App\Services\Ai\AiSettings` stores the workspace API key encrypted with `Crypt` inside `accounts.settings.ai` (no migration, other settings preserved), exposes only a last-4 hint, and safely treats unreadable ciphertext as unconfigured; `OpenAiClientFactory` builds the OpenRouter-compatible client; `AiAssistant` builds public-only transcripts (private notes, activity and template messages excluded, newest 50 messages bounded per-message and in total) and calls chat completions, mapping failures to sanitized `AiException` messages (422/502) while logging only account/conversation IDs and exception class. Admin page Settings -> AI (`GET|PATCH|DELETE /app/settings/ai` via `Admin\AiSettingsController`, `UpdateAiSettingsRequest`, `account.admin`) has status, masked key, fixed model, save/replace and remove-key confirm; `AdminSettingsShell` links it. Agent endpoints `POST /app/conversations/{conversation}/ai/summary` and `/reply` (`Agent\AiController`, `DraftAiReplyRequest`, `ConversationPolicy`, `throttle:ai` per-user 20/min in `AppServiceProvider`) return JSON; `InboxController@show` shares `aiConfigured`. Desk UI: "Summarize" in `ConversationHeader` opens `ConversationAiSummaryDialog`; "Draft with AI" in `MessageComposer` reply mode opens `ConversationAiDraftDialog` (optional instruction, tone friendly/professional/concise, current composer text as starting draft) with preview and "Use draft" insertion only (never auto-sends), using Inertia `useHttp`, Wayfinder routes and a small `resources/js/lib/ai.ts` helper. Tests: `Admin/AiSettingsTest`, `Agent/ConversationAiTest` (fake `ClientFake`, transcript privacy, validation, auth/tenant isolation, provider error sanitization, throttling, `aiConfigured` prop), `Agent/AiClientTest` (captures the PSR-18 request to assert endpoint, bearer key and model) and extended `Admin/SettingsAccessTest`.
+Failed: none - `pint --dirty`, PHPStan, `vue-tsc --noEmit`, `vp check`, `npm run build` and the full suite (181 tests, 1217 assertions) pass.
+Next: None - awaits owner review; open polling tabs need one reload after the rebuild (asset version changed).
+
+### 2026-12-19 - Feature: AI summaries and draft replies (approved, in progress)
+
+Status: in progress (owner-approved addition to the locked MVP)
+Changed: plan only, no app files changed yet. Owner approved AI assist: `openai-php/client` (new dependency) calling a fixed free model via OpenRouter (`openrouter/free`, base URI `https://openrouter.ai/api/v1`; base URI/model overridable via env). Admins paste an API key in a new Settings -> AI page (`GET|PATCH|DELETE /app/settings/ai`, `account.admin`); the key is encrypted at rest inside the existing `accounts.settings` JSON (no migration), never sent to the frontend, and only a masked hint is shown. Agents get thread summaries (`POST /app/conversations/{conversation}/ai/summary`) and reply drafting (`POST /app/conversations/{conversation}/ai/reply`), both tenant-scoped and authorized through `ConversationPolicy`. Transcripts include public messages only - private notes are excluded. Summary opens in a dialog from the conversation header; "Draft with AI" in the reply composer previews a draft and only fills the composer on explicit "Use draft" (never auto-sends). Frontend uses Inertia v3 `useHttp` and existing `components/ui`.
+Failed: none (not yet built).
+Next: Implement backend, Settings -> AI page, desk UI and tests; run full gates and append the completion milestone.
+
 ### 2026-12-19 - Feature: add agents from workspace settings
 
 Status: complete (owner-approved addition)

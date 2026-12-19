@@ -158,6 +158,22 @@ export type CannedResponseOption = {
     content: string;
 };
 
+export type AiTone = 'friendly' | 'professional' | 'concise';
+
+export type AiSummaryResponse = {
+    summary: string;
+};
+
+export type AiReplyResponse = {
+    draft: string;
+};
+
+export type AdminAiSettings = {
+    configured: boolean;
+    keyHint: string | null;
+    model: string;
+};
+
 export type ContactSummary = {
     id: number;
     name: string | null;
