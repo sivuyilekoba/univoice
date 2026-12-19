@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
-import { KeyRound, ShieldCheck, Sparkles, Trash2 } from '@lucide/vue';
+import { router, useForm, useHttp } from '@inertiajs/vue3';
+import {
+    CheckCircle2,
+    KeyRound,
+    RefreshCw,
+    ShieldCheck,
+    Sparkles,
+    Trash2,
+    TriangleAlert,
+} from '@lucide/vue';
 import { computed, ref } from 'vue';
 import AdminSettingsShell from '@/components/settings/AdminSettingsShell.vue';
 import InputError from '@/components/InputError.vue';
@@ -16,16 +24,19 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { maskApiKeyHint } from '@/lib/ai';
+import { httpErrorMessage, maskApiKeyHint } from '@/lib/ai';
 import {
     destroy as destroyAiSettings,
+    test as testAiSettings,
     update as updateAiSettings,
 } from '@/routes/settings/ai';
+import type { AiConnectionTestResult } from '@/types';
 
 const props = defineProps<{
     configured: boolean;
     keyHint: string | null;
     model: string;
+    testResult: AiConnectionTestResult | null;
 }>();
 
 const maskedHint = computed(() => maskApiKeyHint(props.keyHint));
@@ -34,7 +45,29 @@ const form = useForm({
     api_key: '',
 });
 
+const testHttp = useHttp<Record<string, never>, AiConnectionTestResult>({});
+
+const manualTestResult = ref<AiConnectionTestResult | null>(null);
+
+const manualTestError = ref<string | null>(null);
+
+const connectionResult = computed<AiConnectionTestResult | null>(() => {
+    if (manualTestError.value !== null) {
+        return { ok: false, message: manualTestError.value };
+    }
+
+    return manualTestResult.value ?? props.testResult;
+});
+
+function clearManualTest(): void {
+    manualTestResult.value = null;
+    manualTestError.value = null;
+    testHttp.clearErrors();
+}
+
 function submit(): void {
+    clearManualTest();
+
     form.patch(updateAiSettings.url(), {
         preserveScroll: true,
         onSuccess: () => {
@@ -42,6 +75,53 @@ function submit(): void {
             form.clearErrors();
         },
     });
+}
+
+async function testConnection(): Promise<void> {
+    if (testHttp.processing) {
+        return;
+    }
+
+    clearManualTest();
+
+    try {
+        await testHttp.post(testAiSettings.url(), {
+            onSuccess: (result) => {
+                manualTestResult.value = result;
+            },
+            onError: (errors) => {
+                const fieldErrors = errors as Record<
+                    string,
+                    string | undefined
+                >;
+
+                manualTestError.value =
+                    fieldErrors.ai ??
+                    'Connection test failed. Check the key and try again.';
+            },
+            onHttpException: (response) => {
+                manualTestError.value = httpErrorMessage(
+                    response,
+                    'Connection test failed. Check the key and try again.',
+                );
+            },
+            onNetworkError: () => {
+                manualTestError.value =
+                    'Could not reach the server. Check your connection and try again.';
+            },
+        });
+    } catch {
+        if (manualTestError.value === null) {
+            const fieldErrors = testHttp.errors as Record<
+                string,
+                string | undefined
+            >;
+
+            manualTestError.value =
+                fieldErrors.ai ??
+                'Connection test failed. Check the key and try again.';
+        }
+    }
 }
 
 const removeOpen = ref(false);
@@ -55,6 +135,7 @@ function confirmRemove(): void {
         preserveScroll: true,
         onSuccess: () => {
             removeOpen.value = false;
+            clearManualTest();
         },
         onFinish: () => {
             removing.value = false;
@@ -122,6 +203,31 @@ function confirmRemove(): void {
                 </div>
             </dl>
 
+            <div
+                v-if="configured"
+                class="mt-4 flex flex-wrap items-center gap-2"
+            >
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    :disabled="testHttp.processing"
+                    @click="testConnection"
+                >
+                    <RefreshCw
+                        class="size-3.5"
+                        :class="{
+                            'motion-safe:animate-spin': testHttp.processing,
+                        }"
+                        aria-hidden="true"
+                    />
+                    {{ testHttp.processing ? 'Testing…' : 'Test connection' }}
+                </Button>
+                <span class="text-xs text-muted-foreground">
+                    Sends a one-word check to the provider.
+                </span>
+            </div>
+
             <p
                 class="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground"
             >
@@ -132,6 +238,39 @@ function confirmRemove(): void {
                 Keys are encrypted at rest and never shown again after saving.
                 Private notes are excluded from AI requests.
             </p>
+        </div>
+
+        <div
+            v-if="connectionResult"
+            class="mt-4 flex items-start gap-3 rounded-xl border p-4"
+            :class="
+                connectionResult.ok
+                    ? 'border-success/30 bg-success/5'
+                    : 'border-destructive/30 bg-destructive/5'
+            "
+            role="status"
+            aria-live="polite"
+        >
+            <component
+                :is="connectionResult.ok ? CheckCircle2 : TriangleAlert"
+                class="mt-0.5 size-4 shrink-0"
+                :class="
+                    connectionResult.ok ? 'text-success' : 'text-destructive'
+                "
+                aria-hidden="true"
+            />
+            <div class="min-w-0">
+                <p class="text-sm font-medium text-foreground">
+                    {{
+                        connectionResult.ok
+                            ? 'Connection test passed'
+                            : 'Connection test failed'
+                    }}
+                </p>
+                <p class="mt-0.5 text-xs break-words text-muted-foreground">
+                    {{ connectionResult.message }}
+                </p>
+            </div>
         </div>
 
         <form
@@ -146,7 +285,8 @@ function confirmRemove(): void {
             </h2>
             <p class="mt-0.5 text-xs text-muted-foreground">
                 Paste an OpenRouter API key. Free-tier keys work with the
-                configured free model.
+                configured free model. Saving runs a connection test and shows
+                the result here.
             </p>
 
             <div class="mt-3 grid gap-1.5">
@@ -165,7 +305,18 @@ function confirmRemove(): void {
 
             <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
                 <Button type="submit" :disabled="form.processing">
-                    {{ configured ? 'Save new key' : 'Save key' }}
+                    <RefreshCw
+                        v-if="form.processing"
+                        class="size-3.5 motion-safe:animate-spin"
+                        aria-hidden="true"
+                    />
+                    {{
+                        form.processing
+                            ? 'Testing connection…'
+                            : configured
+                              ? 'Save and test new key'
+                              : 'Save and test key'
+                    }}
                 </Button>
             </div>
         </form>

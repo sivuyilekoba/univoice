@@ -39,6 +39,28 @@ class AiAssistant
         return $this->settings->isConfigured($account);
     }
 
+    /**
+     * Perform a minimal provider round-trip to verify the key, network and
+     * configured model are usable. Throws a sanitized AiException on failure.
+     */
+    public function testConnection(Account $account, ?string $apiKey = null): void
+    {
+        $key = $apiKey ?? $this->settings->apiKey($account);
+
+        if ($key === null) {
+            throw new AiException('Add an API key before testing the connection.');
+        }
+
+        $this->complete(
+            $account,
+            null,
+            'You are a connection test. Reply with the single word: OK',
+            'Reply with the single word: OK',
+            $key,
+            64,
+        );
+    }
+
     public function summarize(Account $account, Conversation $conversation): string
     {
         $transcript = $this->transcript($conversation);
@@ -146,11 +168,13 @@ class AiAssistant
 
     protected function complete(
         Account $account,
-        Conversation $conversation,
+        ?Conversation $conversation,
         string $system,
         string $prompt,
+        ?string $apiKey = null,
+        int $maxTokens = 600,
     ): string {
-        $apiKey = $this->settings->apiKey($account);
+        $apiKey ??= $this->settings->apiKey($account);
 
         if ($apiKey === null) {
             throw new AiException('AI is not configured for this workspace. Ask an administrator to add an API key in Settings → AI.');
@@ -165,7 +189,7 @@ class AiAssistant
                     ['role' => 'system', 'content' => $system],
                     ['role' => 'user', 'content' => $prompt],
                 ],
-                'max_tokens' => 600,
+                'max_tokens' => $maxTokens,
             ]);
         } catch (RateLimitException) {
             $this->logFailure($account, $conversation, RateLimitException::class);
@@ -202,11 +226,11 @@ class AiAssistant
      * Log only identifiers and the exception class so keys and conversation
      * contents never reach the logs.
      */
-    protected function logFailure(Account $account, Conversation $conversation, string $exception): void
+    protected function logFailure(Account $account, ?Conversation $conversation, string $exception): void
     {
         Log::warning('AI request failed.', [
             'account_id' => $account->getKey(),
-            'conversation_id' => $conversation->getKey(),
+            'conversation_id' => $conversation?->getKey(),
             'exception' => $exception,
         ]);
     }

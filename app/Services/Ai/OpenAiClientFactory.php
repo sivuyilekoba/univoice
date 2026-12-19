@@ -17,10 +17,21 @@ class OpenAiClientFactory
     {
         $timeout = max(1, (int) config('services.openai.timeout', 30));
 
-        $client = $httpClient ?? new GuzzleClient([
+        $options = [
             'timeout' => $timeout,
             'connect_timeout' => min($timeout, 10),
-        ]);
+        ];
+
+        // Windows PHP builds often ship without a CA bundle. Prefer an
+        // explicit bundle when one is configured and present, otherwise let
+        // Guzzle use the system trust store.
+        $caBundle = config('services.openai.ca_bundle');
+
+        if (is_string($caBundle) && $caBundle !== '' && is_file($caBundle)) {
+            $options['verify'] = $caBundle;
+        }
+
+        $client = $httpClient ?? new GuzzleClient($options);
 
         return (new Factory)
             ->withApiKey($apiKey)

@@ -67,6 +67,10 @@ it('forbids agents from mutating settings', function (): void {
         ->assertForbidden();
 
     $this->actingAs($this->agent)
+        ->post(route('settings.ai.test'))
+        ->assertForbidden();
+
+    $this->actingAs($this->agent)
         ->post(route('settings.inboxes.store'), ['name' => 'Nope'])
         ->assertForbidden();
 

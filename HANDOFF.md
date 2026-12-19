@@ -181,6 +181,20 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-19 - Feature: AI connection test and TLS trust fix
+
+Status: complete (follow-up to the completed AI feature)
+Changed: `AiAssistant::testConnection()` performs a minimal 64-token chat round-trip using the saved key (or the just-submitted key) and maps failures through the existing sanitized `AiException` messages. Saving a key on Settings -> AI now runs the test automatically and flashes the result (`session('aiTest')` -> `testResult` prop), and a new `POST /app/settings/ai/test` endpoint (`settings.ai.test`, admin-only, `throttle:ai`; `AiSettingsController@test`) backs a "Test connection" button that re-tests the stored key without saving. Settings -> AI (`Ai.vue`) shows a success/failure banner with icon, loading states, and clears manual results on save/remove; `AdminAiSettings` type updated. Root cause of the local AI errors was `TransporterException` / `cURL error 60` (PHP cURL had no CA trust store on Windows); `services.openai.ca_bundle` now defaults to `storage/app/cacert.pem` (overridable via `OPENAI_CA_BUNDLE`, documented in `.env.example`) and `OpenAiClientFactory` passes it to Guzzle's `verify` option when the file exists — TLS verification stays enabled. Downloaded the CA bundle to `storage/app/cacert.pem` locally and verified a real round-trip against `openrouter/free` succeeds. Tests: extended `Admin/AiSettingsTest` (auto-test flash success/failure, `settings.ai.test` success/sanitized error/not configured/agent forbidden) and `Admin/SettingsAccessTest`.
+Failed: none - `pint --dirty`, PHPStan, `vue-tsc --noEmit`, `vp check`, `npm run build` and the full suite (187 tests, 1248 assertions) pass.
+Next: None - awaits owner review; open settings tabs need one reload after the rebuild.
+
+### 2026-12-19 - Feature: AI connection test and TLS trust fix (in progress)
+
+Status: in progress (follow-up to the completed AI feature)
+Changed: Plan only. Saving an AI key will automatically run a minimal provider round-trip and report success/failure on Settings -> AI; a "Test connection" action will re-test the stored key without saving. Local provider calls currently fail with `TransporterException` / `cURL error 60` because PHP's cURL has no CA bundle configured on Windows; add an optional `services.openai.ca_bundle` (env `OPENAI_CA_BUNDLE`, default `storage/app/cacert.pem` when present) and use it for Guzzle TLS verification rather than disabling verification.
+Failed: none (not yet built).
+Next: Implement service/controller/routes/UI/tests, download the local CA bundle, run gates and append the completion milestone.
+
 ### 2026-12-19 - Feature: AI summaries and draft replies
 
 Status: complete (owner-approved addition to the locked MVP)

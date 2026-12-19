@@ -59,7 +59,12 @@ Route::middleware(['auth', 'verified', 'account'])->prefix('app')->group(functio
 
     Route::middleware('account.admin')->prefix('settings')->name('settings.')->group(function () {
         Route::get('ai', [AiSettingsController::class, 'index'])->name('ai.index');
-        Route::patch('ai', [AiSettingsController::class, 'update'])->name('ai.update');
+        Route::patch('ai', [AiSettingsController::class, 'update'])
+            ->middleware('throttle:ai')
+            ->name('ai.update');
+        Route::post('ai/test', [AiSettingsController::class, 'test'])
+            ->middleware('throttle:ai')
+            ->name('ai.test');
         Route::delete('ai', [AiSettingsController::class, 'destroy'])->name('ai.destroy');
 
         Route::get('inboxes', [AdminInboxController::class, 'index'])->name('inboxes.index');

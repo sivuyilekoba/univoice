@@ -168,10 +168,16 @@ export type AiReplyResponse = {
     draft: string;
 };
 
+export type AiConnectionTestResult = {
+    ok: boolean;
+    message: string;
+};
+
 export type AdminAiSettings = {
     configured: boolean;
     keyHint: string | null;
     model: string;
+    testResult: AiConnectionTestResult | null;
 };
 
 export type ContactSummary = {
