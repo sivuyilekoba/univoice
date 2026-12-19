@@ -181,6 +181,13 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-19 - Docs: README slimmed and repositioned as a CRM
+
+Status: complete
+Changed: Rewrote `README.md` as a concise CRM-focused guide (no longer "support desk"), featuring a highlighted AI assist section (Settings -> AI encrypted key + connection test, Summarize, Draft with AI preview/Use draft, public-thread privacy, rate limits, provider defaults). Kept the five screenshots from `public/univoice-display/` with short captions, condensed the feature list, retained PHP/Node requirements and the full installation and run steps, and documented that any Laravel-supported database works (SQLite default; MySQL/MariaDB/PostgreSQL) alongside the AI environment variables and Windows CA bundle note.
+Failed: none - docs only, no code or test changes.
+Next: None.
+
 ### 2026-12-19 - Feature: AI connection test and TLS trust fix
 
 Status: complete (follow-up to the completed AI feature)
