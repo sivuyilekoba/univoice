@@ -88,7 +88,7 @@ function toggleSort(): void {
                 class="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
                 :class="
                     filters.scope === scope.value
-                        ? 'bg-background text-foreground shadow-sm'
+                        ? 'bg-surface-2 text-foreground shadow-xs dark:bg-primary/25'
                         : 'text-muted-foreground hover:text-foreground'
                 "
                 :aria-pressed="filters.scope === scope.value"

@@ -191,10 +191,10 @@ export const conversationStatusDotClass: Record<
     ConversationStatusValue,
     string
 > = {
-    open: 'bg-primary',
-    pending: 'bg-amber-500',
-    resolved: 'bg-sky-500',
-    snoozed: 'bg-violet-500',
+    open: 'bg-status-open',
+    pending: 'bg-status-pending',
+    resolved: 'bg-status-resolved',
+    snoozed: 'bg-status-snoozed',
 };
 
 export type ShortCodeToken = {

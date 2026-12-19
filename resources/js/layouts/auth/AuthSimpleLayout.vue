@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { home } from '@/routes';
 
 defineProps<{
@@ -95,17 +96,20 @@ const name = usePage().props.name;
         <main
             class="flex min-h-svh flex-col bg-background px-6 py-8 sm:px-10 lg:py-10"
         >
-            <Link
-                :href="home()"
-                class="flex items-center gap-2.5 font-semibold lg:hidden"
-            >
-                <span
-                    class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+            <div class="flex items-center justify-between gap-3">
+                <Link
+                    :href="home()"
+                    class="flex items-center gap-2.5 font-semibold lg:hidden"
                 >
-                    <AppLogoIcon class="size-4.5" />
-                </span>
-                <span class="text-sm">{{ name }}</span>
-            </Link>
+                    <span
+                        class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                    >
+                        <AppLogoIcon class="size-4.5" />
+                    </span>
+                    <span class="text-sm">{{ name }}</span>
+                </Link>
+                <ThemeToggle class="ml-auto" />
+            </div>
 
             <div
                 class="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-10"

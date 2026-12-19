@@ -31,14 +31,14 @@ const createOpen = ref(false);
 
 const createForm = useForm({
     title: '',
-    color: '#2781F6',
+    color: '#2867E4',
     description: '',
 });
 
 function openCreate(): void {
     createForm.clearErrors();
     createForm.title = '';
-    createForm.color = '#2781F6';
+    createForm.color = '#2867E4';
     createForm.description = '';
     createOpen.value = true;
 }
@@ -66,7 +66,7 @@ const editOpen = computed({
 
 const editForm = useForm({
     title: '',
-    color: '#2781F6',
+    color: '#2867E4',
     description: '',
 });
 
@@ -304,7 +304,7 @@ function confirmDelete(): void {
                                 v-model="createForm.color"
                                 required
                                 autocomplete="off"
-                                placeholder="#2781F6"
+                                placeholder="#2867E4"
                                 class="font-mono"
                             />
                         </div>
@@ -376,7 +376,7 @@ function confirmDelete(): void {
                                 v-model="editForm.color"
                                 required
                                 autocomplete="off"
-                                placeholder="#2781F6"
+                                placeholder="#2867E4"
                                 class="font-mono"
                             />
                         </div>

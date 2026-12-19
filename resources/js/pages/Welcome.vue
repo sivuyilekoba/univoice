@@ -10,6 +10,7 @@ import {
 } from '@lucide/vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import ChannelBrandIcon from '@/components/ChannelBrandIcon.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { home, inbox, login, register } from '@/routes';
 
 const channels = [
@@ -99,6 +100,7 @@ const features = [
             </Link>
 
             <nav class="flex items-center gap-2 text-sm">
+                <ThemeToggle />
                 <template v-if="$page.props.auth.user">
                     <Link
                         :href="inbox()"

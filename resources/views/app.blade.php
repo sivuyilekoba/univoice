@@ -4,18 +4,46 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="color-scheme" content="light dark">
+        <meta name="theme-color" content="#f9fafc">
 
-        {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+        {{-- Inline script to apply the saved appearance before first paint --}}
         <script>
             (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
+                var appearance = '{{ $appearance ?? "system" }}';
+                var search = new URLSearchParams(window.location.search);
+                var queryTheme = search.get('theme');
 
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (queryTheme === 'light' || queryTheme === 'dark') {
+                    appearance = queryTheme;
+                } else {
+                    try {
+                        var stored = window.localStorage.getItem('appearance');
 
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
+                        if (stored === 'light' || stored === 'dark' || stored === 'system') {
+                            appearance = stored;
+                        }
+                    } catch (error) {
+                        // Storage can be blocked; fall back to the SSR value.
                     }
+                }
+
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var resolved = appearance === 'system'
+                    ? (prefersDark ? 'dark' : 'light')
+                    : appearance;
+
+                document.documentElement.classList.toggle('dark', resolved === 'dark');
+
+                var colorScheme = document.querySelector('meta[name="color-scheme"]');
+
+                if (colorScheme) {
+                    colorScheme.content = appearance === 'system' ? 'light dark' : appearance;
+                }
+
+                var themeColor = document.querySelector('meta[name="theme-color"]');
+
+                if (themeColor) {
+                    themeColor.content = resolved === 'dark' ? '#0a0d13' : '#f9fafc';
                 }
             })();
         </script>
@@ -23,11 +51,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(0.984 0.005 95);
+                background-color: oklch(0.985 0.003 260);
             }
 
             html.dark {
-                background-color: oklch(0.19 0.016 220);
+                background-color: oklch(0.16 0.012 262);
             }
         </style>
 

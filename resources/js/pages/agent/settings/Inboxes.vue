@@ -136,7 +136,7 @@ const editForm = useForm({
     timezone: 'UTC',
     member_ids: [] as number[],
     website_url: '',
-    widget_color: '#2781F6',
+    widget_color: '#2867E4',
     welcome_title: '',
     welcome_tagline: '',
     reply_time: 'in_a_few_minutes',
@@ -155,7 +155,7 @@ function openEdit(inbox: AdminInbox): void {
     editForm.timezone = inbox.timezone;
     editForm.member_ids = [...inbox.member_ids];
     editForm.website_url = inbox.web_widget?.website_url ?? '';
-    editForm.widget_color = inbox.web_widget?.widget_color ?? '#2781F6';
+    editForm.widget_color = inbox.web_widget?.widget_color ?? '#2867E4';
     editForm.welcome_title = inbox.web_widget?.welcome_title ?? '';
     editForm.welcome_tagline = inbox.web_widget?.welcome_tagline ?? '';
     editForm.reply_time = inbox.web_widget?.reply_time ?? 'in_a_few_minutes';
@@ -694,7 +694,7 @@ function submitEdit(): void {
                                             id="edit-widget-color"
                                             v-model="editForm.widget_color"
                                             autocomplete="off"
-                                            placeholder="#2781F6"
+                                            placeholder="#2867E4"
                                             class="font-mono"
                                         />
                                     </div>

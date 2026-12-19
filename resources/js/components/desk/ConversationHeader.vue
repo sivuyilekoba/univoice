@@ -169,7 +169,7 @@ function toggleLabel(labelId: number): void {
 
             <span
                 v-if="thread.waiting_since"
-                class="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+                class="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning"
             >
                 Awaiting reply
             </span>

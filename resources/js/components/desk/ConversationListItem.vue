@@ -80,7 +80,12 @@ const ariaLabel = computed(() => {
         <span class="flex min-w-0 flex-1 flex-col gap-1">
             <span class="flex items-baseline gap-2">
                 <span
-                    class="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+                    class="min-w-0 flex-1 truncate text-sm text-foreground"
+                    :class="
+                        conversation.unread_count > 0
+                            ? 'font-semibold'
+                            : 'font-medium'
+                    "
                     :title="contactName"
                 >
                     {{ contactName }}
@@ -100,9 +105,14 @@ const ariaLabel = computed(() => {
 
             <span class="flex items-baseline gap-2">
                 <span
-                    class="min-w-0 flex-1 truncate text-xs text-muted-foreground"
+                    class="min-w-0 flex-1 truncate text-xs"
+                    :class="[
+                        conversation.unread_count > 0
+                            ? 'text-foreground'
+                            : 'text-muted-foreground',
+                        { italic: conversation.last_message?.is_private },
+                    ]"
                     :title="preview"
-                    :class="{ italic: conversation.last_message?.is_private }"
                 >
                     {{ preview }}
                 </span>
@@ -133,7 +143,7 @@ const ariaLabel = computed(() => {
 
                 <span
                     v-if="conversation.waiting_since"
-                    class="shrink-0 rounded-full bg-amber-500/10 px-1.5 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+                    class="shrink-0 rounded-full bg-warning/10 px-1.5 text-[10px] font-medium text-warning"
                 >
                     Waiting
                 </span>

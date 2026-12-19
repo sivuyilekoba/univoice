@@ -6,6 +6,7 @@
  *
  * The bubble button is injected immediately; the iframe is only created when
  * the visitor opens it, so the chat app costs nothing until it is needed.
+ * Optional attributes: data-color (brand hex) and data-theme (light | dark).
  */
 (function () {
     'use strict';
@@ -30,24 +31,60 @@
     window.__univoiceWidget = true;
 
     var origin = new URL(script.src, window.location.href).origin;
-    var iframeUrl = origin + '/widget/' + encodeURIComponent(token) + '/embed';
-    var color = script.getAttribute('data-color') || '#2781f6';
+    var requestedColor = script.getAttribute('data-color');
+    var color = '#2867e4';
+
+    if (
+        requestedColor &&
+        window.CSS &&
+        typeof window.CSS.supports === 'function' &&
+        window.CSS.supports('color', requestedColor)
+    ) {
+        color = requestedColor;
+    }
+
+    var explicitTheme = script.getAttribute('data-theme');
+    var themeQuery =
+        typeof window.matchMedia === 'function'
+            ? window.matchMedia('(prefers-color-scheme: dark)')
+            : null;
+
+    function resolvedTheme() {
+        if (explicitTheme === 'light' || explicitTheme === 'dark') {
+            return explicitTheme;
+        }
+
+        return themeQuery && themeQuery.matches ? 'dark' : 'light';
+    }
+
+    function buildIframeUrl() {
+        return (
+            origin +
+            '/widget/' +
+            encodeURIComponent(token) +
+            '/embed?theme=' +
+            resolvedTheme()
+        );
+    }
 
     var style = document.createElement('style');
     style.textContent = [
         '.univoice-bubble{position:fixed;right:20px;bottom:20px;z-index:2147483000;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border:0;border-radius:999px;background:' +
             color +
-            ';color:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(15,23,42,.28);transition:transform .18s ease}',
+            ';color:#fff;cursor:pointer;box-shadow:0 12px 32px rgba(15,23,42,.24);transition:transform .18s ease}',
+        '@supports (color: contrast-color(red)){.univoice-bubble{color:contrast-color(' +
+            color +
+            ')}}',
         '.univoice-bubble:hover{transform:scale(1.05)}',
         '.univoice-bubble:focus-visible{outline:3px solid ' +
             color +
             ';outline-offset:3px}',
         '.univoice-bubble svg{width:26px;height:26px;fill:currentColor}',
-        '.univoice-panel{position:fixed;right:20px;bottom:88px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px));overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 24px 60px rgba(15,23,42,.3)}',
+        '.univoice-panel{position:fixed;right:20px;bottom:88px;z-index:2147483000;width:min(380px,calc(100vw - 32px));height:min(600px,calc(100vh - 120px));overflow:hidden;border-radius:16px;background:transparent;box-shadow:0 24px 60px rgba(15,23,42,.25)}',
         '.univoice-panel[hidden]{display:none}',
         '.univoice-frame{display:block;width:100%;height:100%;border:0}',
         '@media (max-width:480px){.univoice-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}.univoice-bubble{right:16px;bottom:16px}}',
-        '@media (prefers-reduced-motion:reduce){.univoice-bubble{transition:none}}',
+        '@media (prefers-reduced-motion:reduce){.univoice-bubble{transition:none}.univoice-bubble:hover{transform:none}}',
     ].join('');
     document.head.appendChild(style);
 
@@ -71,7 +108,7 @@
     function open() {
         if (!iframe) {
             iframe = document.createElement('iframe');
-            iframe.src = iframeUrl;
+            iframe.src = buildIframeUrl();
             iframe.title = 'Support chat';
             iframe.className = 'univoice-frame';
             iframe.setAttribute('loading', 'lazy');
@@ -105,6 +142,19 @@
             close();
         }
     });
+
+    if (themeQuery && typeof themeQuery.addEventListener === 'function') {
+        themeQuery.addEventListener('change', function () {
+            if (!iframe || !iframe.contentWindow) {
+                return;
+            }
+
+            iframe.contentWindow.postMessage(
+                { type: 'univoice:theme', theme: resolvedTheme() },
+                origin,
+            );
+        });
+    }
 
     document.body.appendChild(panel);
     document.body.appendChild(button);

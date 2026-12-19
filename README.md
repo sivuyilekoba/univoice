@@ -22,12 +22,12 @@ widget with session persistence.
 - Message thread with incoming/outgoing/activity messages, private notes, date
   separators, attachments and jump-to-latest.
 - Reply and private-note composer:
-  - `Enter` sends, `Shift + Enter` inserts a new line and IME composition is
-    respected.
-  - Type `/short_code` to search canned responses; `Tab`/`Enter` inserts the
-    highlighted response.
-  - Up to 5 attachments per message (images, PDF, Office documents, text/CSV,
-    ZIP), max 10 MB each.
+    - `Enter` sends, `Shift + Enter` inserts a new line and IME composition is
+      respected.
+    - Type `/short_code` to search canned responses; `Tab`/`Enter` inserts the
+      highlighted response.
+    - Up to 5 attachments per message (images, PDF, Office documents, text/CSV,
+      ZIP), max 10 MB each.
 - Conversation actions: status, assignee, team and labels; every change writes
   an activity message.
 - Contact panel with contact details, previous visible conversations, internal
@@ -88,17 +88,17 @@ Open the in-app shortcut reference anytime with `?` or the keyboard button in
 the header. Shortcuts are disabled while typing, composing with an IME, or when
 another dialog/menu is open.
 
-| Shortcut | Action |
-| --- | --- |
-| `?` | Open keyboard shortcuts |
-| `J` / `K` | Open the next / previous conversation |
-| `C` | Focus the reply composer |
-| `Enter` | Send the reply (in the composer) |
-| `Shift + Enter` | Insert a new line (in the composer) |
-| `/` | Search canned responses (in the composer) |
-| `↑` / `↓` | Move through canned responses |
-| `Tab` / `Enter` | Insert the highlighted canned response |
-| `Esc` | Close dialogs, sheets, menus, and suggestions |
+| Shortcut        | Action                                        |
+| --------------- | --------------------------------------------- |
+| `?`             | Open keyboard shortcuts                       |
+| `J` / `K`       | Open the next / previous conversation         |
+| `C`             | Focus the reply composer                      |
+| `Enter`         | Send the reply (in the composer)              |
+| `Shift + Enter` | Insert a new line (in the composer)           |
+| `/`             | Search canned responses (in the composer)     |
+| `↑` / `↓`       | Move through canned responses                 |
+| `Tab` / `Enter` | Insert the highlighted canned response        |
+| `Esc`           | Close dialogs, sheets, menus, and suggestions |
 
 ## Requirements
 
@@ -118,56 +118,56 @@ another dialog/menu is open.
 
 1. Clone the repository and enter the project directory:
 
-   ```bash
-   git clone https://github.com/sivuyilekoba/univoice.git
-   cd univoice
-   ```
+    ```bash
+    git clone https://github.com/sivuyilekoba/univoice.git
+    cd univoice
+    ```
 
 2. Install PHP dependencies:
 
-   ```bash
-   composer install
-   ```
+    ```bash
+    composer install
+    ```
 
 3. Create your environment file and generate the application key:
 
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
 
-   On Windows PowerShell use `Copy-Item .env.example .env`.
+    On Windows PowerShell use `Copy-Item .env.example .env`.
 
 4. Create the SQLite database file:
 
-   ```bash
-   # Linux / macOS
-   touch database/database.sqlite
-   ```
+    ```bash
+    # Linux / macOS
+    touch database/database.sqlite
+    ```
 
-   ```powershell
-   # Windows PowerShell
-   New-Item database/database.sqlite -ItemType File -Force
-   ```
+    ```powershell
+    # Windows PowerShell
+    New-Item database/database.sqlite -ItemType File -Force
+    ```
 
 5. Run migrations and seed the local demo workspace:
 
-   ```bash
-   php artisan migrate --seed
-   ```
+    ```bash
+    php artisan migrate --seed
+    ```
 
 6. Link public storage so uploaded attachments and widget files can be served:
 
-   ```bash
-   php artisan storage:link
-   ```
+    ```bash
+    php artisan storage:link
+    ```
 
 7. Install frontend dependencies and build assets:
 
-   ```bash
-   npm install
-   npm run build
-   ```
+    ```bash
+    npm install
+    npm run build
+    ```
 
 ### Optional setup shortcut
 
@@ -347,7 +347,7 @@ generated embed script. It looks like this with your own token and color:
 <script
     src="http://localhost:8000/widget.js"
     data-token="YOUR_WIDGET_TOKEN"
-    data-color="#2781f6"
+    data-color="#2867e4"
     defer
 ></script>
 ```

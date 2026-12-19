@@ -66,7 +66,7 @@ it('creates a website widget inbox with a new channel', function (): void {
         ->and($inbox->enable_auto_assignment)->toBeFalse()
         ->and($channel)->not->toBeNull()
         ->and($channel->website_token)->not->toBe('')
-        ->and($channel->widget_color)->toBe('#2781F6');
+        ->and($channel->widget_color)->toBe('#2867E4');
 });
 
 it('rejects unsupported channel types when creating an inbox', function (): void {

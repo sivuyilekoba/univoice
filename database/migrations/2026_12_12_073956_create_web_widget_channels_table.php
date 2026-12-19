@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('website_url')->nullable();
             $table->string('website_token', 64)->unique();
-            $table->string('widget_color', 9)->default('#2781F6');
+            $table->string('widget_color', 9)->default('#2867E4');
             $table->string('welcome_title')->nullable();
             $table->string('welcome_tagline')->nullable();
             $table->string('reply_time')->default('in_a_few_minutes');

@@ -71,9 +71,15 @@ const POLL_PROPS = ['conversations', 'counts', 'thread', 'activeContact'];
 
 const VISIT_PROPS = [...POLL_PROPS, 'filters', 'activeId'];
 
-usePoll(4000, {
-    only: POLL_PROPS,
-});
+usePoll(
+    4000,
+    {
+        only: POLL_PROPS,
+    },
+    {
+        background: 'pause',
+    },
+);
 
 /**
  * Reload the desk with the given filters and selection, keeping the list

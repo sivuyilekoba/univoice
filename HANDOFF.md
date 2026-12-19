@@ -181,6 +181,13 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-19 - Design pass: Cobalt Signal palette and theme toggle
+
+Status: complete (plan unchanged; palette/toggle milestone approved by owner)
+Changed: `resources/css/app.css` replaced the "Tidal Ink" palette with the approved "Cobalt Signal" system - cool porcelain neutrals, deep ink type, cobalt brand primary `oklch(0.55 0.2 262)` (dark `oklch(0.72 0.15 262)`), deep-ink sidebar in light mode, semantic status tokens (`--status-open/pending/resolved/snoozed`, success/warning/info) and `--overlay`; `:root`/`.dark` declare `color-scheme`, `meta[name=color-scheme]` is mapped onto `color-scheme`, and canvas/controls follow the active scheme. `app.blade.php` pre-paint script and canvas styles use the new tokens with matching `meta[name=theme-color]`. `useAppearance` now shares module state, syncs across tabs via `storage`, follows system changes only in system mode, updates meta tags, ignores site storage in embedded widget frames (`?theme=` + `postMessage`), and adds `toggleAppearance()`; new `ThemeToggle` in desk/settings/auth/welcome chrome, restyled three-state `AppearanceTabs` and settings Appearance page. Swept hardcoded Tailwind palette colors across desk, auth, profile, settings, dialogs/sheets (overlays now `bg-overlay`), destructive buttons/badges (`text-destructive-foreground`), form focus states and status dots (`bg-status-*`). Widget uses a `widget-accent` class with `contrast-color(var(--widget-color))` and static white fallback, default brand hex `#2867E4` across widget loader, controllers, factories, migration, settings defaults and README. Desk `usePoll` now passes `background: 'pause'`.
+Failed: none - `vue-tsc --noEmit`, `vp check` (after `vp check --fix`), `npm run build`, `pint --dirty`, PHPStan and the full suite (154 tests, 1021 assertions) pass.
+Next: None - awaits owner review; open polling tabs need one reload after the rebuild (asset version changed).
+
 ### 2026-12-17 - Phase 6: hardening and release
 
 Status: complete

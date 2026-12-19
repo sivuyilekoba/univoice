@@ -90,7 +90,7 @@ function fileAttachments(): ThreadAttachment[] {
                 </span>
                 <span
                     v-if="message.private"
-                    class="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+                    class="rounded-full bg-warning/15 px-1.5 py-0.5 text-[10px] font-medium text-warning"
                 >
                     Private note
                 </span>
@@ -107,7 +107,7 @@ function fileAttachments(): ThreadAttachment[] {
                 class="flex w-full flex-col gap-2 rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm"
                 :class="
                     message.private
-                        ? 'border border-amber-500/30 bg-amber-500/10 text-foreground'
+                        ? 'border border-warning/30 bg-warning/10 text-foreground'
                         : message.message_type === 'outgoing'
                           ? 'bg-bubble-out text-bubble-out-foreground'
                           : 'border border-border-weak bg-bubble-in text-bubble-in-foreground'
@@ -136,7 +136,7 @@ function fileAttachments(): ThreadAttachment[] {
                         :href="attachment.url ?? undefined"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="block overflow-hidden rounded-lg border border-black/5 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                        class="block overflow-hidden rounded-lg border border-border-weak focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
                     >
                         <img
                             :src="attachment.url ?? ''"

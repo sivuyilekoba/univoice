@@ -11,6 +11,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import type { Component } from 'vue';
 import ShortcutsDialog from '@/components/desk/ShortcutsDialog.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -84,8 +85,8 @@ const navItems = computed<NavItem[]>(() => {
 
 function navClass(active: boolean): string {
     return active
-        ? 'bg-background text-foreground shadow-sm'
-        : 'text-muted-foreground hover:bg-background/60 hover:text-foreground';
+        ? 'bg-surface-2 text-foreground shadow-xs dark:bg-primary/25'
+        : 'text-muted-foreground hover:bg-surface-2/60 hover:text-foreground';
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -190,6 +191,8 @@ onUnmounted(() => {
                 >
                     <Keyboard class="size-4" aria-hidden="true" />
                 </Button>
+
+                <ThemeToggle />
 
                 <Button
                     variant="ghost"

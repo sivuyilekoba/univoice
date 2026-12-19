@@ -440,7 +440,7 @@ function send(): void {
 
         <div
             class="flex items-end gap-2 rounded-xl border border-border-weak bg-surface-2 p-1.5 focus-within:ring-2 focus-within:ring-ring/40"
-            :class="{ 'border-amber-500/40 bg-amber-500/5': mode === 'note' }"
+            :class="{ 'border-warning/40 bg-warning/5': mode === 'note' }"
         >
             <input
                 ref="fileInput"

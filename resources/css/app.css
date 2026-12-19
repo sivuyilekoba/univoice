@@ -43,6 +43,7 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-overlay: var(--overlay);
 
     --color-surface-1: var(--surface-1);
     --color-surface-2: var(--surface-2);
@@ -52,6 +53,17 @@
     --color-bubble-out: var(--bubble-out);
     --color-bubble-out-foreground: var(--bubble-out-foreground);
     --color-widget: var(--widget-color);
+
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-status-open: var(--status-open);
+    --color-status-pending: var(--status-pending);
+    --color-status-resolved: var(--status-resolved);
+    --color-status-snoozed: var(--status-snoozed);
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -69,103 +81,149 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Tidal Ink: deep teal canvas, warm paper surfaces, seafoam accents. */
+/*
+ * Cobalt Signal: cool porcelain neutrals, deep ink type and a single cobalt
+ * brand colour. Warm accents are reserved for conversation state.
+ *
+ * Contrast checks (sRGB): text tokens >= 4.5:1 on background and surfaces,
+ * form control borders (--input) >= 3:1 against their surface, and status
+ * colours remain legible in both schemes.
+ */
 :root {
-    color-scheme: light;
+    color-scheme: light dark;
 
-    --background: oklch(0.984 0.005 95);
-    --foreground: oklch(0.225 0.018 220);
-    --card: oklch(0.996 0.002 95);
-    --card-foreground: oklch(0.225 0.018 220);
-    --popover: oklch(0.996 0.002 95);
-    --popover-foreground: oklch(0.225 0.018 220);
-    --primary: oklch(0.415 0.072 210);
-    --primary-foreground: oklch(0.985 0.004 200);
-    --secondary: oklch(0.952 0.011 200);
-    --secondary-foreground: oklch(0.32 0.032 212);
-    --muted: oklch(0.955 0.008 95);
-    --muted-foreground: oklch(0.505 0.018 220);
-    --accent: oklch(0.94 0.032 185);
-    --accent-foreground: oklch(0.3 0.045 200);
-    --destructive: oklch(0.555 0.19 25);
-    --destructive-foreground: oklch(0.985 0.004 25);
-    --border: oklch(0.905 0.009 200);
-    --input: oklch(0.72 0.014 210);
-    --ring: oklch(0.55 0.075 205);
+    --background: oklch(0.985 0.003 260);
+    --foreground: oklch(0.22 0.02 262);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.22 0.02 262);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.22 0.02 262);
+    --primary: oklch(0.55 0.2 262);
+    --primary-foreground: oklch(0.985 0.005 262);
+    --secondary: oklch(0.95 0.012 260);
+    --secondary-foreground: oklch(0.3 0.03 262);
+    --muted: oklch(0.955 0.008 260);
+    --muted-foreground: oklch(0.5 0.018 260);
+    --accent: oklch(0.95 0.025 262);
+    --accent-foreground: oklch(0.35 0.08 262);
+    --destructive: oklch(0.55 0.21 25);
+    --destructive-foreground: oklch(0.985 0.005 25);
+    --border: oklch(0.9 0.01 260);
+    --input: oklch(0.66 0.018 260);
+    --ring: oklch(0.55 0.2 262);
+    --overlay: oklch(0.14 0.02 262 / 0.45);
 
-    --surface-1: oklch(0.969 0.006 95);
-    --surface-2: oklch(0.996 0.002 95);
-    --border-weak: oklch(0.935 0.007 200);
-    --bubble-in: oklch(0.972 0.006 95);
-    --bubble-in-foreground: oklch(0.24 0.018 220);
-    --bubble-out: oklch(0.415 0.072 210);
-    --bubble-out-foreground: oklch(0.985 0.004 200);
-    --widget-color: oklch(0.45 0.09 205);
+    --surface-1: oklch(0.965 0.006 260);
+    --surface-2: oklch(1 0 0);
+    --border-weak: oklch(0.93 0.008 260);
+    --bubble-in: oklch(0.972 0.006 260);
+    --bubble-in-foreground: oklch(0.24 0.018 262);
+    --bubble-out: oklch(0.53 0.21 262);
+    --bubble-out-foreground: oklch(0.985 0.005 262);
+    --widget-color: oklch(0.55 0.2 262);
 
-    --chart-1: oklch(0.55 0.09 205);
-    --chart-2: oklch(0.68 0.11 180);
-    --chart-3: oklch(0.72 0.12 70);
-    --chart-4: oklch(0.62 0.14 25);
-    --chart-5: oklch(0.58 0.1 285);
+    --success: oklch(0.5 0.13 160);
+    --success-foreground: oklch(0.985 0.005 160);
+    --warning: oklch(0.52 0.13 65);
+    --warning-foreground: oklch(0.985 0.01 80);
+    --info: oklch(0.55 0.2 262);
+    --info-foreground: oklch(0.985 0.005 262);
+    --status-open: var(--primary);
+    --status-pending: var(--warning);
+    --status-resolved: var(--success);
+    --status-snoozed: oklch(0.55 0.2 300);
+
+    --chart-1: oklch(0.55 0.2 262);
+    --chart-2: oklch(0.6 0.14 190);
+    --chart-3: oklch(0.68 0.15 155);
+    --chart-4: oklch(0.72 0.15 75);
+    --chart-5: oklch(0.58 0.2 300);
 
     --radius: 0.75rem;
 
-    --sidebar: oklch(0.29 0.045 212);
-    --sidebar-foreground: oklch(0.945 0.008 200);
-    --sidebar-primary: oklch(0.8 0.108 185);
-    --sidebar-primary-foreground: oklch(0.22 0.03 210);
-    --sidebar-accent: oklch(0.355 0.05 212);
-    --sidebar-accent-foreground: oklch(0.975 0.005 200);
-    --sidebar-border: oklch(0.38 0.04 212);
-    --sidebar-ring: oklch(0.7 0.08 190);
+    --sidebar: oklch(0.205 0.028 264);
+    --sidebar-foreground: oklch(0.94 0.008 260);
+    --sidebar-primary: oklch(0.78 0.13 262);
+    --sidebar-primary-foreground: oklch(0.18 0.022 262);
+    --sidebar-accent: oklch(0.27 0.035 264);
+    --sidebar-accent-foreground: oklch(0.97 0.005 260);
+    --sidebar-border: oklch(0.32 0.035 264);
+    --sidebar-ring: oklch(0.72 0.14 262);
 }
 
 .dark {
     color-scheme: dark;
 
-    --background: oklch(0.19 0.016 220);
-    --foreground: oklch(0.94 0.008 200);
-    --card: oklch(0.225 0.018 220);
-    --card-foreground: oklch(0.94 0.008 200);
-    --popover: oklch(0.225 0.018 220);
-    --popover-foreground: oklch(0.94 0.008 200);
-    --primary: oklch(0.78 0.098 190);
-    --primary-foreground: oklch(0.2 0.028 212);
-    --secondary: oklch(0.272 0.022 220);
-    --secondary-foreground: oklch(0.95 0.006 200);
-    --muted: oklch(0.262 0.016 220);
-    --muted-foreground: oklch(0.725 0.02 200);
-    --accent: oklch(0.305 0.038 200);
-    --accent-foreground: oklch(0.95 0.006 200);
-    --destructive: oklch(0.62 0.18 25);
-    --destructive-foreground: oklch(0.975 0.006 25);
-    --border: oklch(0.305 0.02 220);
-    --input: oklch(0.55 0.022 210);
-    --ring: oklch(0.62 0.078 195);
+    --background: oklch(0.16 0.012 262);
+    --foreground: oklch(0.955 0.005 260);
+    --card: oklch(0.225 0.016 262);
+    --card-foreground: oklch(0.955 0.005 260);
+    --popover: oklch(0.225 0.016 262);
+    --popover-foreground: oklch(0.955 0.005 260);
+    --primary: oklch(0.72 0.15 262);
+    --primary-foreground: oklch(0.16 0.02 262);
+    --secondary: oklch(0.265 0.018 262);
+    --secondary-foreground: oklch(0.95 0.005 260);
+    --muted: oklch(0.25 0.014 262);
+    --muted-foreground: oklch(0.72 0.015 260);
+    --accent: oklch(0.28 0.04 262);
+    --accent-foreground: oklch(0.93 0.02 262);
+    --destructive: oklch(0.63 0.19 22);
+    --destructive-foreground: oklch(0.16 0.02 22);
+    --border: oklch(0.3 0.016 262);
+    --input: oklch(0.52 0.02 262);
+    --ring: oklch(0.72 0.15 262);
+    --overlay: oklch(0.04 0.01 262 / 0.68);
 
-    --surface-1: oklch(0.215 0.016 220);
-    --surface-2: oklch(0.25 0.02 220);
-    --border-weak: oklch(0.285 0.018 220);
-    --bubble-in: oklch(0.255 0.018 220);
-    --bubble-in-foreground: oklch(0.94 0.008 200);
-    --bubble-out: oklch(0.78 0.098 190);
-    --bubble-out-foreground: oklch(0.2 0.028 212);
-    --widget-color: oklch(0.72 0.1 190);
+    --surface-1: oklch(0.19 0.014 262);
+    --surface-2: oklch(0.225 0.016 262);
+    --border-weak: oklch(0.27 0.014 262);
+    --bubble-in: oklch(0.245 0.016 262);
+    --bubble-in-foreground: oklch(0.955 0.005 260);
+    --bubble-out: oklch(0.72 0.15 262);
+    --bubble-out-foreground: oklch(0.17 0.022 262);
+    --widget-color: oklch(0.65 0.17 262);
 
-    --chart-1: oklch(0.75 0.1 195);
-    --chart-2: oklch(0.72 0.12 165);
-    --chart-3: oklch(0.78 0.12 80);
-    --chart-4: oklch(0.7 0.13 30);
-    --chart-5: oklch(0.72 0.1 290);
+    --success: oklch(0.74 0.14 162);
+    --success-foreground: oklch(0.17 0.03 160);
+    --warning: oklch(0.8 0.14 78);
+    --warning-foreground: oklch(0.2 0.03 70);
+    --info: oklch(0.72 0.15 262);
+    --info-foreground: oklch(0.16 0.02 262);
+    --status-open: var(--primary);
+    --status-pending: var(--warning);
+    --status-resolved: var(--success);
+    --status-snoozed: oklch(0.76 0.15 300);
 
-    --sidebar: oklch(0.155 0.02 220);
-    --sidebar-foreground: oklch(0.91 0.008 200);
-    --sidebar-primary: oklch(0.78 0.098 190);
-    --sidebar-primary-foreground: oklch(0.2 0.028 212);
-    --sidebar-accent: oklch(0.245 0.026 220);
-    --sidebar-accent-foreground: oklch(0.97 0.005 200);
-    --sidebar-border: oklch(0.275 0.02 220);
-    --sidebar-ring: oklch(0.66 0.07 195);
+    --chart-1: oklch(0.72 0.15 262);
+    --chart-2: oklch(0.75 0.12 190);
+    --chart-3: oklch(0.78 0.14 158);
+    --chart-4: oklch(0.82 0.14 78);
+    --chart-5: oklch(0.76 0.15 300);
+
+    --sidebar: oklch(0.145 0.014 262);
+    --sidebar-foreground: oklch(0.92 0.008 260);
+    --sidebar-primary: oklch(0.78 0.13 262);
+    --sidebar-primary-foreground: oklch(0.17 0.02 262);
+    --sidebar-accent: oklch(0.245 0.03 264);
+    --sidebar-accent-foreground: oklch(0.97 0.005 260);
+    --sidebar-border: oklch(0.27 0.022 262);
+    --sidebar-ring: oklch(0.7 0.14 262);
+}
+
+/*
+ * The <meta name="color-scheme"> element is the single source of truth for
+ * the active scheme (light dark / light / dark). Mapping it back onto
+ * color-scheme keeps native controls, scrollbars and the canvas in sync with
+ * both the saved override and the OS preference (with JS off, the meta stays
+ * "light dark" and the site follows the system).
+ */
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
 }
 
 @layer base {
@@ -175,6 +233,9 @@
 
     html {
         accent-color: var(--primary);
+        scrollbar-color: color-mix(in oklab, var(--foreground) 38%, transparent)
+            transparent;
+        scrollbar-width: thin;
     }
 
     body {
@@ -188,6 +249,30 @@
 
     :where(h1, h2, h3) {
         @apply tracking-tight;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--muted-foreground);
+        opacity: 1;
+    }
+}
+
+@layer components {
+    /*
+     * Widget surfaces use the inbox's configurable brand colour. The static
+     * white fallback keeps text readable where contrast-color() is missing;
+     * supporting browsers pick the higher-contrast ink automatically.
+     */
+    .widget-accent {
+        background-color: var(--widget-color);
+        color: #fff;
+    }
+
+    @supports (color: contrast-color(red)) {
+        .widget-accent {
+            color: contrast-color(var(--widget-color));
+        }
     }
 }
 

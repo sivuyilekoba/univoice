@@ -21,7 +21,7 @@ class WebWidgetFactory extends Factory
         return [
             'website_url' => fake()->url(),
             'website_token' => Str::uuid()->toString(),
-            'widget_color' => '#2781F6',
+            'widget_color' => '#2867E4',
             'welcome_title' => 'Hi there!',
             'welcome_tagline' => 'Ask us anything, we usually reply in a few minutes.',
             'reply_time' => 'in_a_few_minutes',

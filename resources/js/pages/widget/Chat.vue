@@ -2,6 +2,7 @@
 import { Head, useForm, useHttp } from '@inertiajs/vue3';
 import { FileText, MessageCircle, Send } from '@lucide/vue';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { updateTheme } from '@/composables/useAppearance';
 import { formatFileSize, formatMessageTime } from '@/lib/desk';
 import widget from '@/routes/widget';
 import type {
@@ -121,9 +122,22 @@ function sendFirstMessage(): void {
     });
 }
 
+function onWidgetThemeMessage(event: MessageEvent): void {
+    const data = event.data as { type?: unknown; theme?: unknown } | null;
+
+    if (data?.type !== 'univoice:theme') {
+        return;
+    }
+
+    if (data.theme === 'light' || data.theme === 'dark') {
+        updateTheme(data.theme);
+    }
+}
+
 onMounted(() => {
     hydrated.value = true;
     scrollToBottom();
+    window.addEventListener('message', onWidgetThemeMessage);
 
     if (props.visitor !== null) {
         startPolling();
@@ -131,6 +145,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+    window.removeEventListener('message', onWidgetThemeMessage);
+
     if (pollTimer !== undefined) {
         window.clearInterval(pollTimer);
     }
@@ -180,12 +196,12 @@ watch(
         <Head :title="`${channel.name} chat`" />
 
         <header
-            class="shrink-0 bg-[var(--widget-color)] px-4 py-4 text-white"
+            class="widget-accent shrink-0 px-4 py-4"
             :class="{ 'rounded-t-2xl': !embedded }"
         >
-            <p class="flex items-center gap-1.5 text-[11px] opacity-80">
+            <p class="flex items-center gap-1.5 text-[11px] opacity-90">
                 <span
-                    class="size-1.5 rounded-full bg-white/80"
+                    class="size-1.5 rounded-full bg-current opacity-80"
                     aria-hidden="true"
                 />
                 {{ channel.name }}
@@ -196,7 +212,7 @@ watch(
             <p v-if="channel.tagline" class="mt-0.5 text-xs opacity-90">
                 {{ channel.tagline }}
             </p>
-            <p class="mt-1.5 text-[11px] opacity-75">
+            <p class="mt-1.5 text-[11px] opacity-90">
                 {{ replyTime }}
             </p>
         </header>
@@ -288,7 +304,7 @@ watch(
 
                     <button
                         type="submit"
-                        class="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[var(--widget-color)] text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60 motion-reduce:transition-none"
+                        class="widget-accent flex h-9 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 motion-reduce:transition-none"
                         :disabled="startForm.processing"
                     >
                         Start chat
@@ -315,7 +331,7 @@ watch(
                     />
                     <button
                         type="submit"
-                        class="flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[var(--widget-color)] text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60 motion-reduce:transition-none"
+                        class="widget-accent flex h-9 w-full items-center justify-center gap-2 rounded-lg text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 motion-reduce:transition-none"
                         :disabled="
                             firstMessageForm.processing ||
                             firstMessageForm.message.trim() === ''
@@ -356,7 +372,7 @@ watch(
                         class="max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed shadow-sm"
                         :class="
                             message.type === 'outgoing'
-                                ? 'bg-[var(--widget-color)] text-white'
+                                ? 'widget-accent'
                                 : 'border border-border-weak bg-background text-foreground'
                         "
                     >
@@ -458,7 +474,7 @@ watch(
                     />
                     <button
                         type="submit"
-                        class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--widget-color)] text-white transition-opacity hover:opacity-90 disabled:opacity-50 motion-reduce:transition-none"
+                        class="widget-accent flex size-8 shrink-0 items-center justify-center rounded-lg transition-opacity hover:opacity-90 disabled:opacity-50 motion-reduce:transition-none"
                         aria-label="Send message"
                         :disabled="
                             messageForm.processing ||
