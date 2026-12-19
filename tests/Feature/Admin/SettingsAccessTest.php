@@ -63,6 +63,16 @@ it('forbids agents from mutating settings', function (): void {
     $this->actingAs($this->agent)
         ->post(route('settings.inboxes.store'), ['name' => 'Nope'])
         ->assertForbidden();
+
+    $this->actingAs($this->agent)
+        ->post(route('settings.members.store'), [
+            'name' => 'Nope',
+            'email' => 'nope@example.test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'agent',
+        ])
+        ->assertForbidden();
 });
 
 it('forbids users who do not belong to a workspace', function (): void {

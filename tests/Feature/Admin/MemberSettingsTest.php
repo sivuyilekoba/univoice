@@ -4,6 +4,7 @@ use App\Enums\AccountRole;
 use App\Models\Account;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -30,6 +31,62 @@ it('lists only members of the current workspace', function (): void {
     expect($members->pluck('id')->all())
         ->toContain($this->admin->getKey(), $this->agent->getKey())
         ->not->toContain($foreign->getKey());
+});
+
+it('allows an administrator to add an agent', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('settings.members.store'), [
+            'name' => 'Grace Hopper',
+            'email' => 'grace@example.test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'agent',
+        ])
+        ->assertRedirect();
+
+    $created = User::query()
+        ->where('email', 'grace@example.test')
+        ->firstOrFail();
+
+    expect(Hash::check('password', $created->password))->toBeTrue();
+    expect($created->email_verified_at)->not->toBeNull();
+    expect($created->accountUserFor($this->account)?->role)->toBe(AccountRole::Agent);
+});
+
+it('allows an administrator to add another administrator', function (): void {
+    $this->actingAs($this->admin)
+        ->post(route('settings.members.store'), [
+            'name' => 'Ada Lovelace',
+            'email' => 'ada@example.test',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'administrator',
+        ])
+        ->assertRedirect();
+
+    $created = User::query()
+        ->where('email', 'ada@example.test')
+        ->firstOrFail();
+
+    expect($created->accountUserFor($this->account)?->role)->toBe(AccountRole::Administrator);
+});
+
+it('rejects invalid new member details', function (): void {
+    User::factory()->agentOf($this->account)->create([
+        'email' => 'taken@example.test',
+    ]);
+
+    $this->actingAs($this->admin)
+        ->post(route('settings.members.store'), [
+            'name' => '',
+            'email' => 'taken@example.test',
+            'password' => 'short',
+            'password_confirmation' => 'different',
+            'role' => 'owner',
+        ])
+        ->assertSessionHasErrors(['name', 'email', 'password', 'role']);
+
+    expect(User::query()->count())->toBe(3);
 });
 
 it('allows an administrator to promote an agent', function (): void {

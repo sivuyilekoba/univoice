@@ -54,6 +54,7 @@ Route::middleware(['auth', 'verified', 'account'])->prefix('app')->group(functio
         Route::patch('inboxes/{inbox}', [AdminInboxController::class, 'update'])->name('inboxes.update');
 
         Route::get('members', [MemberController::class, 'index'])->name('members.index');
+        Route::post('members', [MemberController::class, 'store'])->name('members.store');
         Route::patch('members/{user}', [MemberController::class, 'update'])->name('members.update');
 
         Route::get('teams', [TeamController::class, 'index'])->name('teams.index');

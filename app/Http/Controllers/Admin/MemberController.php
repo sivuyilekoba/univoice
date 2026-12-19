@@ -4,12 +4,15 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AccountRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreMemberRequest;
 use App\Http\Requests\Admin\UpdateMemberRequest;
 use App\Models\Account;
 use App\Models\User;
 use App\Services\Accounts\AccountMembers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,7 +34,34 @@ class MemberController extends Controller
 
         return Inertia::render('agent/settings/Members', [
             'members' => $this->members->list($account),
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]);
+    }
+
+    /**
+     * Create an agent account and add it to the current workspace.
+     */
+    public function store(StoreMemberRequest $request): RedirectResponse
+    {
+        $account = $request->attributes->get('account');
+
+        abort_unless($account instanceof Account, 403);
+
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($account, $validated): void {
+            $user = new User;
+            $user->forceFill([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'email_verified_at' => now(),
+            ])->save();
+
+            $account->addMember($user, AccountRole::from((string) $validated['role']));
+        });
+
+        return back();
     }
 
     /**

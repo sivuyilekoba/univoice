@@ -181,6 +181,13 @@ Failed: <exact error + what was tried, or "none">
 Next: <one concrete action + acceptance criterion>
 ```
 
+### 2026-12-19 - Feature: add agents from workspace settings
+
+Status: complete (owner-approved addition)
+Changed: `POST /app/settings/members` (`settings.members.store`, admin-only) backed by `StoreMemberRequest` (validated name/email/unique/confirmed password/role) and `MemberController@store` creates a verified user and attaches them to the current account via `Account::addMember` inside a transaction. Settings -> Members (`Members.vue`) now has an "Add agent" dialog with name, email, password + confirmation (using `PasswordInput` and the configured `passwordRules`), and role selector; password is hashed by the User cast. Tests: create agent, create administrator, validation failures, and agents forbidden from storing members.
+Failed: none - `pint --dirty`, PHPStan, `vue-tsc --noEmit`, `vp check`, `npm run build` and full suite (157 tests, 1034 assertions) pass.
+Next: None.
+
 ### 2026-12-19 - Design pass: Cobalt Signal palette and theme toggle
 
 Status: complete (plan unchanged; palette/toggle milestone approved by owner)
