@@ -3,15 +3,19 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     Inbox as InboxIcon,
     Keyboard,
+    LogOut,
     Menu,
     Settings,
+    UserRound,
     Users,
 } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import type { Component } from 'vue';
 import ShortcutsDialog from '@/components/desk/ShortcutsDialog.vue';
+import DeskUserMenu from '@/components/desk/DeskUserMenu.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
+import UserInfo from '@/components/UserInfo.vue';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -22,12 +26,14 @@ import {
 } from '@/components/ui/sheet';
 import { Toaster } from '@/components/ui/sonner';
 import { useDeskShortcuts } from '@/composables/useDeskShortcuts';
-import { inbox } from '@/routes';
+import { inbox, logout } from '@/routes';
 import { index as contactsIndex } from '@/routes/contacts';
+import { edit as editProfile } from '@/routes/profile';
 import { index as inboxesSettings } from '@/routes/settings/inboxes';
 
 const page = usePage();
 
+const auth = computed(() => page.props.auth);
 const workspace = computed(() => page.props.workspace);
 
 const path = computed(() => page.url.split('?')[0] ?? '');
@@ -194,6 +200,8 @@ onUnmounted(() => {
 
                 <ThemeToggle />
 
+                <DeskUserMenu />
+
                 <Button
                     variant="ghost"
                     size="icon-sm"
@@ -252,7 +260,31 @@ onUnmounted(() => {
                     </Link>
                 </nav>
 
-                <div class="mt-auto border-t border-border-weak p-2">
+                <div class="mt-auto space-y-1 border-t border-border-weak p-2">
+                    <div class="flex items-center gap-2.5 px-2 py-2">
+                        <UserInfo :user="auth.user" :show-email="true" />
+                    </div>
+
+                    <Link
+                        :href="editProfile()"
+                        class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                        @click="navOpen = false"
+                    >
+                        <UserRound class="size-4 shrink-0" aria-hidden="true" />
+                        Account settings
+                    </Link>
+
+                    <Link
+                        :href="logout()"
+                        as="button"
+                        class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+                        data-test="desk-mobile-logout"
+                        @click="navOpen = false"
+                    >
+                        <LogOut class="size-4 shrink-0" aria-hidden="true" />
+                        Log out
+                    </Link>
+
                     <button
                         type="button"
                         class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
