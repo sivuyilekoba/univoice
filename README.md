@@ -8,6 +8,26 @@ The application is a polling-based MVP (no websockets): agents use an Inertia
 desk that refreshes dynamically, and visitors chat through a public website
 widget with session persistence.
 
+## Screenshots
+
+### Agent inbox
+
+![Agent inbox showing the conversation list, message thread and contact panel](public/univoice-display/inbox.png)
+
+### Contacts
+
+![Contacts list with search, pagination and contact details](public/univoice-display/contact-list.png)
+
+### Widget setup
+
+![Website widget setup and embed script in admin settings](public/univoice-display/widget-setup.png)
+
+### AI configuration and support setup
+
+![AI settings page showing the encrypted key status, model and connection test](public/univoice-display/AI-config.png)
+
+![AI summaries and draft replies setup in the support desk](public/univoice-display/AI-support-setup.png)
+
 ## Functionality
 
 ### Agent inbox (`/app/inbox`)
@@ -32,6 +52,14 @@ widget with session persistence.
   an activity message.
 - Contact panel with contact details, previous visible conversations, internal
   notes and block/unblock.
+- AI assist (when an administrator has configured a provider key):
+    - **Summarize** the conversation from the thread header.
+    - **Draft with AI** from the reply composer with an optional instruction,
+      tone (friendly, professional or concise) and existing draft text; drafts
+      are previewed and only inserted into the composer on **Use draft** — they
+      are never sent automatically.
+    - AI transcripts include customer-visible messages only; private notes and
+      activity messages are excluded.
 - Automatic ~4-second polling for new messages, unread counts and thread updates.
 
 ### Contacts (`/app/contacts`)
@@ -55,6 +83,11 @@ Only workspace administrators can open these pages:
   settings.
 - **Labels** – manage conversation labels, colors and descriptions.
 - **Canned responses** – manage short codes and reusable reply content.
+- **AI** – save an encrypted OpenAI-compatible provider key (OpenRouter by
+  default, using the fixed `openrouter/free` model). Saving runs a connection
+  test automatically, and **Test connection** re-checks the saved key. Only the
+  last four key characters are shown; the full key is never sent to the
+  frontend.
 
 ### Website widget
 
@@ -238,7 +271,22 @@ MAIL_FROM_NAME="${APP_NAME}"
 # PASSKEYS_USER_HANDLE_SECRET=
 
 VITE_APP_NAME="${APP_NAME}"
+
+# AI provider (OpenAI-compatible; OpenRouter free model by default).
+OPENAI_BASE_URI=https://openrouter.ai/api/v1
+OPENAI_MODEL=openrouter/free
+OPENAI_TIMEOUT=30
+# Optional CA bundle for TLS verification. When unset, storage/app/cacert.pem
+# is used if present, otherwise Guzzle falls back to the system trust store.
+# OPENAI_CA_BUNDLE=/absolute/path/to/cacert.pem
 ```
+
+The AI API key itself is not stored in `.env`; administrators paste it on the
+Settings → AI page and it is encrypted at rest in the workspace settings.
+`OPENAI_BASE_URI`, `OPENAI_MODEL` and `OPENAI_TIMEOUT` are read from the
+environment; `OPENAI_CA_BUNDLE` is only needed when PHP's cURL has no system CA
+trust store (common on Windows PHP builds; the app will also use
+`storage/app/cacert.pem` if you place a CA bundle there).
 
 Key values:
 
@@ -330,6 +378,7 @@ Open `APP_URL` (default <http://localhost:8000>). Key URLs:
 - `/app/inbox` – agent desk
 - `/app/contacts` – contacts
 - `/app/settings/inboxes` – admin settings (administrators only)
+- `/app/settings/ai` – admin AI settings and connection test
 - `/widget/{token}` – public widget chat page
 - `/widget/{token}/embed` – embeddable widget iframe
 
@@ -400,14 +449,15 @@ After verification, always use `--with-form`; omitting it removes generated
 
 ## Project structure
 
-- `app/Http/Controllers/Agent` – inbox, messages, contacts and conversation
-  actions.
-- `app/Http/Controllers/Admin` – inbox, member, team, label and canned-response
-  settings.
+- `app/Http/Controllers/Agent` – inbox, messages, contacts, conversation
+  actions and AI summary/draft endpoints.
+- `app/Http/Controllers/Admin` – inbox, member, team, label, canned-response
+  and AI settings.
 - `app/Http/Controllers/Widget` – public chat, session and message endpoints.
 - `app/Models` – account-scoped Eloquent models and global account scope.
 - `app/Services` – conversation/message builders, ingestion, assignments,
-  labels, contacts, widget session/message presentation and attachments.
+  labels, contacts, widget session/message presentation, attachments and AI
+  clients/settings/transcript helpers.
 - `database/migrations` – schema, invariants and desk query indexes.
 - `resources/js/pages` – Inertia Vue pages (`agent`, `widget`, `settings`,
   `auth`).
