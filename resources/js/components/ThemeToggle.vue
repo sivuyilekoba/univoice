@@ -22,6 +22,6 @@ const { resolvedAppearance, toggleAppearance } = useAppearance();
         <Moon class="size-4 dark:hidden" aria-hidden="true" />
         <Sun class="hidden size-4 dark:block" aria-hidden="true" />
         <span class="sr-only dark:hidden">Switch to dark theme</span>
-        <span class="hidden dark:inline">Switch to light theme</span>
+        <span class="sr-only hidden dark:inline">Switch to light theme</span>
     </Button>
 </template>
