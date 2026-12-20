@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import GoogleAuthButton from '@/components/GoogleAuthButton.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -8,11 +9,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
+import { redirect as googleRedirect } from '@/routes/auth/google';
 import { store } from '@/routes/register';
 
 defineProps<{
     passwordRules: string;
+    canLoginWithGoogle?: boolean;
 }>();
+
+const googleAuthUrl = googleRedirect.url();
 
 defineOptions({
     layout: {
@@ -100,6 +105,26 @@ defineOptions({
                 Create account
             </Button>
         </div>
+
+        <template v-if="canLoginWithGoogle">
+            <div
+                class="relative text-center text-xs text-muted-foreground"
+                role="separator"
+                aria-label="or"
+            >
+                <span
+                    class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border"
+                    aria-hidden="true"
+                ></span>
+                <span class="relative bg-background px-3">or</span>
+            </div>
+            <GoogleAuthButton
+                :href="googleAuthUrl"
+                data-test="google-register-button"
+            >
+                Sign up with Google
+            </GoogleAuthButton>
+        </template>
 
         <div class="text-center text-sm text-muted-foreground">
             Already have an account?

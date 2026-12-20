@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from "@inertiajs/vue3";
+import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowRight,
     FileText,
@@ -12,15 +12,15 @@ import {
     Tag,
     UserRound,
     Users,
-} from "@lucide/vue";
-import type { ComponentPublicInstance } from "vue";
-import { computed, ref } from "vue";
-import AppLogoIcon from "@/components/AppLogoIcon.vue";
-import ChannelBrandIcon from "@/components/ChannelBrandIcon.vue";
-import ThemeToggle from "@/components/ThemeToggle.vue";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { home, inbox, login, register } from "@/routes";
+} from '@lucide/vue';
+import type { ComponentPublicInstance } from 'vue';
+import { computed, ref } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import ChannelBrandIcon from '@/components/ChannelBrandIcon.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { home, inbox, login, register } from '@/routes';
 
 type ShowcaseShot = {
     id: string;
@@ -34,40 +34,40 @@ type ShowcaseShot = {
 
 const shots: ShowcaseShot[] = [
     {
-        id: "conversations",
-        label: "Conversations",
-        src: "/univoice-display/inbox.png",
-        alt: "Univoice inbox with an open conversation and the Draft with AI dialog over it",
+        id: 'conversations',
+        label: 'Conversations',
+        src: '/univoice-display/inbox.png',
+        alt: 'Univoice inbox with an open conversation and the Draft with AI dialog over it',
         width: 1911,
         height: 911,
-        caption: "Shared inbox with AI reply drafts",
+        caption: 'Shared inbox with AI reply drafts',
     },
     {
-        id: "contacts",
-        label: "Contacts",
-        src: "/univoice-display/contact-list.png",
-        alt: "Univoice contact profile showing email, phone, previous conversations and internal notes",
+        id: 'contacts',
+        label: 'Contacts',
+        src: '/univoice-display/contact-list.png',
+        alt: 'Univoice contact profile showing email, phone, previous conversations and internal notes',
         width: 1914,
         height: 579,
-        caption: "Contact profiles with history and internal notes",
+        caption: 'Contact profiles with history and internal notes',
     },
     {
-        id: "ai",
-        label: "AI",
-        src: "/univoice-display/AI-config.png",
-        alt: "Univoice AI settings showing a tested OpenRouter connection",
+        id: 'ai',
+        label: 'AI',
+        src: '/univoice-display/AI-config.png',
+        alt: 'Univoice AI settings showing a tested OpenRouter connection',
         width: 1915,
         height: 866,
-        caption: "AI settings on your own OpenRouter key",
+        caption: 'AI settings on your own OpenRouter key',
     },
     {
-        id: "inboxes",
-        label: "Inboxes",
-        src: "/univoice-display/widget-setup.png",
-        alt: "Univoice inbox settings showing website widget options and the embed script",
+        id: 'inboxes',
+        label: 'Inboxes',
+        src: '/univoice-display/widget-setup.png',
+        alt: 'Univoice inbox settings showing website widget options and the embed script',
         width: 1906,
         height: 885,
-        caption: "Inbox and website widget settings",
+        caption: 'Inbox and website widget settings',
     },
 ];
 
@@ -92,15 +92,15 @@ const onShotKeydown = (event: KeyboardEvent): void => {
     const lastIndex = shots.length - 1;
     let nextIndex = activeShotIndex.value;
 
-    if (event.key === "ArrowRight") {
+    if (event.key === 'ArrowRight') {
         nextIndex =
             activeShotIndex.value === lastIndex ? 0 : activeShotIndex.value + 1;
-    } else if (event.key === "ArrowLeft") {
+    } else if (event.key === 'ArrowLeft') {
         nextIndex =
             activeShotIndex.value === 0 ? lastIndex : activeShotIndex.value - 1;
-    } else if (event.key === "Home") {
+    } else if (event.key === 'Home') {
         nextIndex = 0;
-    } else if (event.key === "End") {
+    } else if (event.key === 'End') {
         nextIndex = lastIndex;
     } else {
         return;
@@ -112,112 +112,112 @@ const onShotKeydown = (event: KeyboardEvent): void => {
 };
 
 const stats = [
-    { value: "1", label: "shared inbox for every channel" },
+    { value: '1', label: 'shared inbox for every channel' },
     {
-        value: "4",
-        label: "channels on the roadmap, starting with website chat",
+        value: '4',
+        label: 'channels on the roadmap, starting with website chat',
     },
-    { value: "2", label: "AI shortcuts: thread summaries and reply drafts" },
-    { value: "1", label: "script tag to embed the live website widget" },
+    { value: '2', label: 'AI shortcuts: thread summaries and reply drafts' },
+    { value: '1', label: 'script tag to embed the live website widget' },
 ];
 
 const aiFeatures = [
     {
-        title: "Summarize the thread",
+        title: 'Summarize the thread',
         description:
-            "Turn a long conversation into a short summary so any agent can catch up before replying.",
+            'Turn a long conversation into a short summary so any agent can catch up before replying.',
     },
     {
-        title: "Draft the next reply",
+        title: 'Draft the next reply',
         description:
-            "Generate a draft from the conversation, then review, edit and send it in your own voice.",
+            'Generate a draft from the conversation, then review, edit and send it in your own voice.',
     },
     {
-        title: "Bring your own key",
+        title: 'Bring your own key',
         description:
-            "Connect an encrypted OpenRouter key, test the connection and switch models whenever you like.",
+            'Connect an encrypted OpenRouter key, test the connection and switch models whenever you like.',
     },
     {
-        title: "Private notes stay private",
+        title: 'Private notes stay private',
         description:
-            "Only the public thread is sent for AI requests; internal notes never leave the desk.",
+            'Only the public thread is sent for AI requests; internal notes never leave the desk.',
     },
 ];
 
 const channels = [
     {
-        name: "Website widget",
+        name: 'Website widget',
         description:
-            "A chat widget that matches your brand, with a pre-chat form, session resume and one script tag to install.",
+            'A chat widget that matches your brand, with a pre-chat form, session resume and one script tag to install.',
         icon: Globe,
         brand: null,
-        status: "Live now",
+        status: 'Live now',
         live: true,
     },
     {
-        name: "Email",
+        name: 'Email',
         description:
-            "Threaded email replies land in the same queue as every other channel.",
+            'Threaded email replies land in the same queue as every other channel.',
         icon: Mail,
         brand: null,
-        status: "Coming soon",
+        status: 'Coming soon',
         live: false,
     },
     {
-        name: "WhatsApp",
+        name: 'WhatsApp',
         description:
-            "Cloud API conversations with the 24-hour service window handled for you.",
+            'Cloud API conversations with the 24-hour service window handled for you.',
         icon: null,
-        brand: "whatsapp" as const,
-        status: "Coming soon",
+        brand: 'whatsapp' as const,
+        status: 'Coming soon',
         live: false,
     },
     {
-        name: "Facebook Messenger",
+        name: 'Facebook Messenger',
         description:
-            "Page messages and Instagram DMs routed to the same agents and labels.",
+            'Page messages and Instagram DMs routed to the same agents and labels.',
         icon: null,
-        brand: "messenger" as const,
-        status: "Coming soon",
+        brand: 'messenger' as const,
+        status: 'Coming soon',
         live: false,
     },
 ];
 
 const features = [
     {
-        title: "Shared inbox",
+        title: 'Shared inbox',
         description:
-            "Triage, assign and resolve conversations from one queue with open, pending and resolved states.",
+            'Triage, assign and resolve conversations from one queue with open, pending and resolved states.',
         icon: Inbox,
     },
     {
-        title: "Contacts",
+        title: 'Contacts',
         description:
-            "Emails, phone numbers, conversation history and internal notes in one profile card.",
+            'Emails, phone numbers, conversation history and internal notes in one profile card.',
         icon: UserRound,
     },
     {
-        title: "Teams and members",
+        title: 'Teams and members',
         description:
-            "Group agents into teams, route conversations and manage roles from one settings area.",
+            'Group agents into teams, route conversations and manage roles from one settings area.',
         icon: Users,
     },
     {
-        title: "Labels and canned responses",
+        title: 'Labels and canned responses',
         description:
-            "Group related requests with labels and answer common questions with saved responses.",
+            'Group related requests with labels and answer common questions with saved responses.',
         icon: Tag,
     },
     {
-        title: "Private notes",
+        title: 'Private notes',
         description:
-            "Keep internal context next to the thread. Notes are never shown to customers.",
+            'Keep internal context next to the thread. Notes are never shown to customers.',
         icon: FileText,
     },
     {
-        title: "AI summaries and drafts",
+        title: 'AI summaries and drafts',
         description:
-            "Summarize a thread or draft a reply in one click, powered by your own OpenRouter key.",
+            'Summarize a thread or draft a reply in one click, powered by your own OpenRouter key.',
         icon: Sparkles,
     },
 ];
@@ -378,8 +378,8 @@ const features = [
                                 >
                                     {{
                                         $page.props.auth.user
-                                            ? "Open inbox"
-                                            : "Get started free"
+                                            ? 'Open inbox'
+                                            : 'Get started free'
                                     }}
                                     <ArrowRight aria-hidden="true" />
                                 </Link>
@@ -492,7 +492,7 @@ const features = [
                             <div
                                 role="tablist"
                                 aria-label="Product screenshots"
-                                class="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border-weak bg-surface-1 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                                class="flex max-w-full [scrollbar-width:none] gap-1 overflow-x-auto rounded-xl border border-border-weak bg-surface-1 p-1 [&::-webkit-scrollbar]:hidden"
                             >
                                 <button
                                     v-for="(shot, index) in shots"
@@ -595,9 +595,9 @@ const features = [
                                     class="flex gap-4"
                                 >
                                     <span
-                                        class="mt-0.5 text-xs font-semibold tabular-nums text-primary"
+                                        class="mt-0.5 text-xs font-semibold text-primary tabular-nums"
                                     >
-                                        {{ String(index + 1).padStart(2, "0") }}
+                                        {{ String(index + 1).padStart(2, '0') }}
                                     </span>
                                     <div class="space-y-1">
                                         <h3
@@ -698,7 +698,7 @@ const features = [
                                 <p
                                     class="text-[11px] font-semibold tracking-wide text-muted-foreground tabular-nums"
                                 >
-                                    {{ String(index + 1).padStart(2, "0") }}
+                                    {{ String(index + 1).padStart(2, '0') }}
                                 </p>
                                 <h3 class="text-base font-semibold">
                                     {{ channel.name }}
@@ -799,7 +799,7 @@ const features = [
 
 <style scoped>
 @media (prefers-reduced-motion: no-preference) {
-    .shot-panel[data-active="true"] {
+    .shot-panel[data-active='true'] {
         animation: shot-in 280ms ease-out both;
     }
 

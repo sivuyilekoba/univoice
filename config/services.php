@@ -42,4 +42,13 @@ return [
         'ca_bundle' => env('OPENAI_CA_BUNDLE', storage_path('app/cacert.pem')),
     ],
 
+    'google' => [
+        // Google demo sign-in is paused until explicitly enabled.
+        'enabled' => (bool) env('GOOGLE_LOGIN_ENABLED', false),
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+        'demo_account_slug' => env('GOOGLE_DEMO_ACCOUNT_SLUG', 'univoice'),
+    ],
+
 ];

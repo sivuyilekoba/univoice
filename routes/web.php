@@ -15,12 +15,21 @@ use App\Http\Controllers\Agent\ConversationReadController;
 use App\Http\Controllers\Agent\ConversationStatusController;
 use App\Http\Controllers\Agent\InboxController;
 use App\Http\Controllers\Agent\MessageController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Widget\ChatController;
 use App\Http\Controllers\Widget\MessageController as WidgetMessageController;
 use App\Http\Controllers\Widget\SessionController as WidgetSessionController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
+
+Route::middleware(['guest', 'throttle:10,1'])
+    ->prefix('auth/google')
+    ->name('auth.google.')
+    ->group(function (): void {
+        Route::get('redirect', [GoogleAuthController::class, 'redirect'])->name('redirect');
+        Route::get('callback', [GoogleAuthController::class, 'callback'])->name('callback');
+    });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');

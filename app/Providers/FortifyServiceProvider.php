@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Services\Auth\GoogleDemoLogin;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -50,6 +51,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
+            'canLoginWithGoogle' => app(GoogleDemoLogin::class)->configured(),
             'status' => $request->session()->get('status'),
         ]));
 
@@ -68,6 +70,7 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::registerView(fn () => Inertia::render('auth/Register', [
+            'canLoginWithGoogle' => app(GoogleDemoLogin::class)->configured(),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
 
